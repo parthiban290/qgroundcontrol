@@ -1312,9 +1312,9 @@ Item {
                 visible:            _planMasterController.dirty
                 height:             unsavedChangedLabel.implicitHeight + Math.round(16 * _u)
                 radius:             Math.round(8 * _u)
-                color:              _light ? "#EEF4FF" : "#1E2C3E"
+                color:              _light ? "#EAEBEE" : "#2B2E33"
                 border.width:       1
-                border.color:       _light ? "#CFE0FA" : "#35506F"
+                border.color:       _light ? "#CDD0D6" : "#4D525A"
 
                 QGCLabel {
                     id:                 unsavedChangedLabel
@@ -1326,7 +1326,7 @@ Item {
                     anchors.topMargin:  Math.round(8 * _u)
                     wrapMode:           Text.WordWrap
                     font.pixelSize:     Math.max(11, Math.round(12 * _u))
-                    color:              _light ? "#2B5B9E" : "#A9C7F0"
+                    color:              _light ? "#3D434B" : "#C9CED6"
                     text:               globals.activeVehicle ?
                                             qsTr("You have unsaved changes. You should upload to your vehicle, or save to a file.") :
                                             qsTr("You have unsaved changes.")
@@ -1416,10 +1416,18 @@ Item {
                 }
             }
 
+            Rectangle {
+                Layout.fillWidth:       true
+                Layout.preferredHeight: 1
+                Layout.topMargin:       Math.round(4 * _u)
+                Layout.bottomMargin:    0
+                color:                  _cLine
+                visible:                createSection.checked && storageSection.checked
+            }
+
             SectionHeader {
                 id:                 storageSection
                 Layout.fillWidth:   true
-                Layout.topMargin:   Math.round(8 * _u)
                 text:               qsTr("File")
             }
 
