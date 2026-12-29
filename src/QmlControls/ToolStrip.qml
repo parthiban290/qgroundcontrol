@@ -18,7 +18,7 @@ import QGroundControl.Controls
 Rectangle {
     id:         _root
     color:      qgcPal.toolbarBackground
-    width:      Math.max(62, Math.round(ScreenTools.defaultFontPixelWidth * 7.75))
+    width:      ScreenTools.defaultFontPixelWidth * 7
     height:     Math.min(maxHeight, toolStripColumn.height + (flickable.anchors.margins * 2))
     radius:     14
     border.width: 1
@@ -48,7 +48,7 @@ Rectangle {
 
     QGCFlickable {
         id:                 flickable
-        anchors.margins:    ScreenTools.defaultFontPixelWidth * 0.4
+        anchors.margins:    ScreenTools.defaultFontPixelWidth * 0.15
         anchors.top:        parent.top
         anchors.left:       parent.left
         anchors.right:      parent.right

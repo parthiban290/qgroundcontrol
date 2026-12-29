@@ -141,6 +141,11 @@ Button {
                 text:                       control.text
                 color:                      _currentContentColor
                 anchors.horizontalCenter:   parent.horizontalCenter
+                width:                      Math.max(0, control.width - 4)
+                horizontalAlignment:        Text.AlignHCenter
+                wrapMode:                   Text.NoWrap
+                fontSizeMode:               Text.HorizontalFit
+                minimumPixelSize:           8
                 font.bold:                  !innerImage.visible && !innerImageColorful.visible
                 opacity:                    !innerImage.visible ? 0.8 : 1.0
             }
