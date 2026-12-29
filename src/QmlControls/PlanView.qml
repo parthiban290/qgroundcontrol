@@ -990,10 +990,15 @@ Item {
             readonly property real   _padV:     Math.round(12 * _u)
             readonly property real   _gap:      Math.round(8 * _u)
             readonly property real   _tilePadTop: Math.round(6 * _u)
-            readonly property real   _tileH:    Math.round(42 * _u)
             readonly property real   _labelPx:  Math.max(9,  Math.round(10 * _u))
             readonly property real   _valPx:    Math.max(12, Math.round(14 * _u))
             readonly property real   _titlePx:  Math.max(11, Math.round(12 * _u))
+            readonly property real   _labelH:   Math.max(12, Math.round(_labelPx * 1.4))
+            readonly property real   _valH:     Math.max(16, Math.round(_valPx * 1.4))
+            readonly property real   _titleH:   Math.max(15, Math.round(_titlePx * 1.45))
+            readonly property real   _tilePadBottom: Math.round(5 * _u)
+            // tile height follows the text it holds so values never spill past the tile/card
+            readonly property real   _tileH:    _tilePadTop + _labelH + 1 + _valH + _tilePadBottom
             readonly property real   _innerW:   Math.max(0, width - 2 * _padH)
             readonly property real   _tileW3:   Math.max(40, (_innerW - 2 * _gap) / 3)
             readonly property real   _tileW5:   Math.max(28, (_innerW - 4 * _gap) / 5)
@@ -1027,6 +1032,8 @@ Item {
 
                 QGCLabel {
                     text:           qsTr("Total Mission")
+                    height:         footerTopContent._titleH
+                    verticalAlignment: Text.AlignVCenter
                     color:          _cText
                     font.pixelSize: footerTopContent._titlePx
                     font.weight:    Font.DemiBold
@@ -1048,8 +1055,8 @@ Item {
                             anchors.top:        parent.top
                             anchors.topMargin:  footerTopContent._tilePadTop
                             spacing:            1
-                            QGCLabel { text: qsTr("DISTANCE"); color: _cMuted; font.pixelSize: footerTopContent._labelPx; font.weight: Font.DemiBold; font.letterSpacing: 0.5 }
-                            QGCLabel { text: footerTopContent._h(_missionController.missionPlannedDistance); color: _cText; font.pixelSize: footerTopContent._valPx; font.weight: Font.Bold }
+                            QGCLabel { text: qsTr("DISTANCE"); color: _cMuted; font.pixelSize: footerTopContent._labelPx; font.weight: Font.DemiBold; font.letterSpacing: 0.5; height: footerTopContent._labelH }
+                            QGCLabel { text: footerTopContent._h(_missionController.missionPlannedDistance); color: _cText; font.pixelSize: footerTopContent._valPx; font.weight: Font.Bold; height: footerTopContent._valH }
                         }
                     }
                     Rectangle {
@@ -1063,8 +1070,8 @@ Item {
                             anchors.top:        parent.top
                             anchors.topMargin:  footerTopContent._tilePadTop
                             spacing:            1
-                            QGCLabel { text: qsTr("MAX TELEM DIST"); color: _cMuted; font.pixelSize: footerTopContent._labelPx; font.weight: Font.DemiBold; font.letterSpacing: 0.5 }
-                            QGCLabel { text: footerTopContent._h(_missionController.missionMaxTelemetry); color: _cText; font.pixelSize: footerTopContent._valPx; font.weight: Font.Bold }
+                            QGCLabel { text: qsTr("MAX TELEM DIST"); color: _cMuted; font.pixelSize: footerTopContent._labelPx; font.weight: Font.DemiBold; font.letterSpacing: 0.5; height: footerTopContent._labelH }
+                            QGCLabel { text: footerTopContent._h(_missionController.missionMaxTelemetry); color: _cText; font.pixelSize: footerTopContent._valPx; font.weight: Font.Bold; height: footerTopContent._valH }
                         }
                     }
                     Rectangle {
@@ -1078,9 +1085,10 @@ Item {
                             anchors.top:        parent.top
                             anchors.topMargin:  footerTopContent._tilePadTop
                             spacing:            1
-                            QGCLabel { text: qsTr("TIME"); color: _cMuted; font.pixelSize: footerTopContent._labelPx; font.weight: Font.DemiBold; font.letterSpacing: 0.5 }
+                            QGCLabel { text: qsTr("TIME"); color: _cMuted; font.pixelSize: footerTopContent._labelPx; font.weight: Font.DemiBold; font.letterSpacing: 0.5; height: footerTopContent._labelH }
                             QGCLabel {
                                 text:           _missionController.missionTime ? Qt.formatTime(new Date(2021, 0, 0, 0, 0, Number(_missionController.missionTime)), 'hh:mm:ss') : "00:00:00"
+                                height:         footerTopContent._valH
                                 color:          _cText
                                 font.pixelSize: footerTopContent._valPx
                                 font.weight:    Font.Bold
@@ -1091,6 +1099,8 @@ Item {
 
                 QGCLabel {
                     text:           qsTr("Selected Waypoint")
+                    height:         footerTopContent._titleH
+                    verticalAlignment: Text.AlignVCenter
                     color:          _cText
                     font.pixelSize: footerTopContent._titlePx
                     font.weight:    Font.DemiBold
@@ -1112,8 +1122,8 @@ Item {
                             anchors.top:        parent.top
                             anchors.topMargin:  footerTopContent._tilePadTop
                             spacing:            1
-                            QGCLabel { text: qsTr("ALT DIFF"); color: _cMuted; font.pixelSize: footerTopContent._labelPx; font.weight: Font.DemiBold; font.letterSpacing: 0.5 }
-                            QGCLabel { text: footerTopContent._valid ? footerTopContent._v(footerTopContent._item.altDifference) : "-.-"; color: _cText; font.pixelSize: footerTopContent._valPx; font.weight: Font.Bold }
+                            QGCLabel { text: qsTr("ALT DIFF"); color: _cMuted; font.pixelSize: footerTopContent._labelPx; font.weight: Font.DemiBold; font.letterSpacing: 0.5; height: footerTopContent._labelH }
+                            QGCLabel { text: footerTopContent._valid ? footerTopContent._v(footerTopContent._item.altDifference) : "-.-"; color: _cText; font.pixelSize: footerTopContent._valPx; font.weight: Font.Bold; height: footerTopContent._valH }
                         }
                     }
                     Rectangle {
@@ -1127,8 +1137,8 @@ Item {
                             anchors.top:        parent.top
                             anchors.topMargin:  footerTopContent._tilePadTop
                             spacing:            1
-                            QGCLabel { text: qsTr("AZIMUTH"); color: _cMuted; font.pixelSize: footerTopContent._labelPx; font.weight: Font.DemiBold; font.letterSpacing: 0.5 }
-                            QGCLabel { text: footerTopContent._valid && !isNaN(footerTopContent._item.azimuth) ? (Math.round(footerTopContent._item.azimuth) % 360) : "-.-"; color: _cText; font.pixelSize: footerTopContent._valPx; font.weight: Font.Bold }
+                            QGCLabel { text: qsTr("AZIMUTH"); color: _cMuted; font.pixelSize: footerTopContent._labelPx; font.weight: Font.DemiBold; font.letterSpacing: 0.5; height: footerTopContent._labelH }
+                            QGCLabel { text: footerTopContent._valid && !isNaN(footerTopContent._item.azimuth) ? (Math.round(footerTopContent._item.azimuth) % 360) : "-.-"; color: _cText; font.pixelSize: footerTopContent._valPx; font.weight: Font.Bold; height: footerTopContent._valH }
                         }
                     }
                     Rectangle {
@@ -1142,8 +1152,8 @@ Item {
                             anchors.top:        parent.top
                             anchors.topMargin:  footerTopContent._tilePadTop
                             spacing:            1
-                            QGCLabel { text: qsTr("DIST PREV"); color: _cMuted; font.pixelSize: footerTopContent._labelPx; font.weight: Font.DemiBold; font.letterSpacing: 0.5 }
-                            QGCLabel { text: footerTopContent._valid ? footerTopContent._h(footerTopContent._item.distance) : "-.-"; color: _cText; font.pixelSize: footerTopContent._valPx; font.weight: Font.Bold }
+                            QGCLabel { text: qsTr("DIST PREV"); color: _cMuted; font.pixelSize: footerTopContent._labelPx; font.weight: Font.DemiBold; font.letterSpacing: 0.5; height: footerTopContent._labelH }
+                            QGCLabel { text: footerTopContent._valid ? footerTopContent._h(footerTopContent._item.distance) : "-.-"; color: _cText; font.pixelSize: footerTopContent._valPx; font.weight: Font.Bold; height: footerTopContent._valH }
                         }
                     }
                     Rectangle {
@@ -1157,8 +1167,8 @@ Item {
                             anchors.top:        parent.top
                             anchors.topMargin:  footerTopContent._tilePadTop
                             spacing:            1
-                            QGCLabel { text: qsTr("GRADIENT"); color: _cMuted; font.pixelSize: footerTopContent._labelPx; font.weight: Font.DemiBold; font.letterSpacing: 0.5 }
-                            QGCLabel { text: footerTopContent._grad(); color: _cMuted; font.pixelSize: footerTopContent._valPx; font.weight: Font.Bold }
+                            QGCLabel { text: qsTr("GRADIENT"); color: _cMuted; font.pixelSize: footerTopContent._labelPx; font.weight: Font.DemiBold; font.letterSpacing: 0.5; height: footerTopContent._labelH }
+                            QGCLabel { text: footerTopContent._grad(); color: _cMuted; font.pixelSize: footerTopContent._valPx; font.weight: Font.Bold; height: footerTopContent._valH }
                         }
                     }
                     Rectangle {
@@ -1172,8 +1182,8 @@ Item {
                             anchors.top:        parent.top
                             anchors.topMargin:  footerTopContent._tilePadTop
                             spacing:            1
-                            QGCLabel { text: qsTr("HEADING"); color: _cMuted; font.pixelSize: footerTopContent._labelPx; font.weight: Font.DemiBold; font.letterSpacing: 0.5 }
-                            QGCLabel { text: footerTopContent._valid && !isNaN(footerTopContent._item.missionVehicleYaw) ? (Math.round(footerTopContent._item.missionVehicleYaw) % 360) : "-.-"; color: _cMuted; font.pixelSize: footerTopContent._valPx; font.weight: Font.Bold }
+                            QGCLabel { text: qsTr("HEADING"); color: _cMuted; font.pixelSize: footerTopContent._labelPx; font.weight: Font.DemiBold; font.letterSpacing: 0.5; height: footerTopContent._labelH }
+                            QGCLabel { text: footerTopContent._valid && !isNaN(footerTopContent._item.missionVehicleYaw) ? (Math.round(footerTopContent._item.missionVehicleYaw) % 360) : "-.-"; color: _cMuted; font.pixelSize: footerTopContent._valPx; font.weight: Font.Bold; height: footerTopContent._valH }
                         }
                     }
                 }

@@ -18,7 +18,7 @@ import QGroundControl.Controls
 Rectangle {
     id:         _root
     color:      qgcPal.toolbarBackground
-    width:      Math.max(56, Math.round(ScreenTools.defaultFontPixelWidth * 8))
+    width:      ScreenTools.defaultFontPixelWidth * 7
     height:     Math.min(maxHeight, toolStripColumn.height + (flickable.anchors.margins * 2))
     radius:     14
     border.width: 1
@@ -61,7 +61,7 @@ Rectangle {
             id:             toolStripColumn
             anchors.left:   parent.left
             anchors.right:  parent.right
-            spacing:        Math.round(ScreenTools.defaultFontPixelHeight * 0.5)
+            spacing:        ScreenTools.defaultFontPixelWidth * 0.25
 
             QGCLabel {
                 id:                     titleLabel
@@ -79,8 +79,6 @@ Rectangle {
                     id:                 buttonTemplate
                     anchors.left:       toolStripColumn.left
                     anchors.right:      toolStripColumn.right
-                    anchors.leftMargin: Math.round(ScreenTools.defaultFontPixelWidth * 0.75)
-                    anchors.rightMargin: Math.round(ScreenTools.defaultFontPixelWidth * 0.75)
                     height:             width
                     radius:             10
                     fontPointSize:      _root.fontSize
