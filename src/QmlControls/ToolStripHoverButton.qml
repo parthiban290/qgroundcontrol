@@ -25,6 +25,12 @@ Button {
     checked:        toolStripAction.checked
     checkable:      toolStripAction.dropPanelComponent || modelData.checkable
 
+    // Same hover transformation as the main page menu, for every tool strip
+    // button (Fly view actions and Plan view editing tools).
+    scale:          control.pressed ? 0.97 : (control.hovered ? 1.035 : 1.0)
+    transformOrigin: Item.Center
+    Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+
     property var    toolStripAction:    undefined
     property var    dropPanel:          undefined
     property alias  radius:             buttonBkRect.radius
@@ -36,8 +42,18 @@ Button {
     property real imageScale:        forceImageScale11 && (text == "") ? 0.8 : 0.6
     property real contentMargins:    innerText.height * 0.1
 
-    property color _currentContentColor:  (checked || pressed) ? qgcPal.buttonHighlightText : qgcPal.buttonText
-    property color _currentContentColorSecondary:  (checked || pressed) ? qgcPal.buttonText : qgcPal.buttonHighlight
+    readonly property bool  _light:        qgcPal.globalTheme === QGCPalette.Light
+    readonly property color _textColor:    !control.enabled
+                                           ? (_light ? "#8a8f98" : "#6c727a")
+                                           : ((control.checked || control.pressed || control.hovered)
+                                                ? (_light ? "#1f2328" : "#E6EAF0")
+                                                : (_light ? "#4a5058" : "#C9CED6"))
+    property color _currentContentColor:           _textColor
+    property color _currentContentColorSecondary:  _textColor
+
+    // hover/selection colours copied from the Application Settings page buttons
+    readonly property color _hoverColor: qgcPal.globalTheme === QGCPalette.Light ? "#E0E1E5" : "#222D3A"
+    readonly property color _selColor:   qgcPal.globalTheme === QGCPalette.Light ? "#D1D2D8" : "#2E3B4B"
 
     signal dropped(int index)
 
@@ -83,6 +99,8 @@ Button {
                 anchors.horizontalCenter:   parent.horizontalCenter
                 source:                     control.imageSource
                 visible:                    source != "" && modelData.fullColorIcon
+                scale:                      control.hovered ? 1.08 : 1.0
+                Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
             }
 
             QGCColoredImage {
@@ -98,6 +116,8 @@ Button {
                 sourceSize.width:           width
                 anchors.horizontalCenter:   parent.horizontalCenter
                 visible:                    source != "" && !modelData.fullColorIcon
+                scale:                      control.hovered ? 1.08 : 1.0
+                Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
                 
                 QGCColoredImage {
                     id:                         innerImageSecondColor
@@ -129,9 +149,12 @@ Button {
 
     background: Rectangle {
         id:             buttonBkRect
-        color:          (control.checked || control.pressed) ?
-                            qgcPal.buttonHighlight :
-                            ((control.enabled && control.hovered) ? qgcPal.toolStripHoverColor : qgcPal.toolbarBackground)
+        radius:         8
+        // same hover / selection treatment as the other pages' buttons
+        color:          (control.checked || control.pressed)
+                            ? control._selColor
+                            : ((control.enabled && control.hovered) ? control._hoverColor : "transparent")
         anchors.fill:   parent
+        Behavior on color { ColorAnimation { duration: 120 } }
     }
 }

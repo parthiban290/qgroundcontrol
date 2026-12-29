@@ -11,8 +11,11 @@ import QGroundControl.Palette
 Rectangle {
     id:     root
     height: _currentItem ? valuesRect.y + valuesRect.height + (_margin * 2) : titleBar.y - titleBar.height + _margin
-    color:  _currentItem ? qgcPal.missionItemEditor : qgcPal.windowShade
-    radius: _radius
+    // design: white card, 1px neutral border; selected = blue border + pale blue fill
+    color:  _currentItem ? (_light ? "#f3f8ff" : "#1f2f40") : (_light ? "#ffffff" : "#202020")
+    radius: 10
+    border.width: 1
+    border.color: _currentItem ? (_light ? "#1f7aff" : "#4DA3FF") : (_light ? "#e3e4e8" : "#404040")
 
     signal clicked()
 
@@ -25,6 +28,7 @@ Rectangle {
     readonly property real  _margin:            ScreenTools.defaultFontPixelWidth / 2
     readonly property real  _radius:            ScreenTools.defaultFontPixelWidth / 2
     readonly property real  _titleHeight:       ScreenTools.defaultFontPixelHeight * 2
+    readonly property bool  _light:             qgcPal.globalTheme === QGCPalette.Light
 
     QGCPalette { id: qgcPal; colorGroupEnabled: true }
 
@@ -86,9 +90,9 @@ Rectangle {
         anchors.right:      parent.right
         anchors.top:        titleBar.bottom
         height:             valuesGrid.height + (_margin * 2)
-        color:              qgcPal.windowShadeDark
+        color:              _light ? "#ecedf0" : qgcPal.windowShadeDark
         visible:            _currentItem
-        radius:             _radius
+        radius:             8
 
         GridLayout {
             id:                 valuesGrid

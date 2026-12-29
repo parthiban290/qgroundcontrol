@@ -25,7 +25,10 @@ Rectangle {
     anchors.fill:   parent
     anchors.rightMargin: ScreenTools.defaultFontPixelWidth
     anchors.leftMargin:  ScreenTools.defaultFontPixelWidth
-    color:          qgcPal.window
+    color:          _cContent
+
+    readonly property bool  _light:    qgcPal.globalTheme === QGCPalette.Light
+    readonly property color _cContent: _light ? "#FFFFFF" : "#202020"
 
     property real _minSummaryW:     ScreenTools.isTinyScreen ? ScreenTools.defaultFontPixelWidth * 28 : ScreenTools.defaultFontPixelWidth * 36
     property real _summaryBoxWidth: _minSummaryW

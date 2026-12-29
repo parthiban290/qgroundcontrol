@@ -18,9 +18,11 @@ import QGroundControl.Controls
 Rectangle {
     id:         _root
     color:      qgcPal.toolbarBackground
-    width:      ScreenTools.defaultFontPixelWidth * 8
+    width:      Math.max(56, Math.round(ScreenTools.defaultFontPixelWidth * 8))
     height:     Math.min(maxHeight, toolStripColumn.height + (flickable.anchors.margins * 2))
-    radius:     ScreenTools.defaultFontPixelWidth / 2
+    radius:     14
+    border.width: 1
+    border.color: qgcPal.globalTheme === QGCPalette.Light ? "#d6d7dc" : "#404040"
 
     property alias  model:              repeater.model
     property real   maxHeight           ///< Maximum height for control, determines whether text is hidden to make control shorter
@@ -59,7 +61,7 @@ Rectangle {
             id:             toolStripColumn
             anchors.left:   parent.left
             anchors.right:  parent.right
-            spacing:        ScreenTools.defaultFontPixelWidth * 0.25
+            spacing:        Math.round(ScreenTools.defaultFontPixelHeight * 0.5)
 
             QGCLabel {
                 id:                     titleLabel
@@ -77,8 +79,10 @@ Rectangle {
                     id:                 buttonTemplate
                     anchors.left:       toolStripColumn.left
                     anchors.right:      toolStripColumn.right
+                    anchors.leftMargin: Math.round(ScreenTools.defaultFontPixelWidth * 0.75)
+                    anchors.rightMargin: Math.round(ScreenTools.defaultFontPixelWidth * 0.75)
                     height:             width
-                    radius:             ScreenTools.defaultFontPixelWidth / 2
+                    radius:             10
                     fontPointSize:      _root.fontSize
                     toolStripAction:    modelData
                     dropPanel:          _dropPanel

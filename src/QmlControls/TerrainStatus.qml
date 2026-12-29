@@ -17,12 +17,18 @@ import QGroundControl.Palette
 
 Rectangle {
     id:         root
-    radius:     ScreenTools.defaultFontPixelWidth * 0.5
-    color:      qgcPal.window
-    opacity:    0.80
+    radius:     12
+    // design: soft neutral card in light theme, no transparency
+    color:      qgcPal.globalTheme === QGCPalette.Light ? "#ecedf0" : qgcPal.window
+    border.width: 1
+    border.color: qgcPal.globalTheme === QGCPalette.Light ? "#d6d7dc" : "#404040"
+    opacity:    1.0
     clip:       true
 
     property var missionController
+    readonly property bool _light: qgcPal.globalTheme === QGCPalette.Light
+    readonly property color _axisLabelColor: _light ? "#6b7280" : "#a0a0a0"
+    readonly property color _axisGridColor:  _light ? "#d6d7dc" : "#404040"
 
     signal setCurrentSeqNum(int seqNum)
 
@@ -79,9 +85,9 @@ Rectangle {
                     lineVisible:                true
                     labelsFont.family:          ScreenTools.fixedFontFamily
                     labelsFont.pointSize:       ScreenTools.smallFontPointSize
-                    labelsColor:                qgcPal.text
+                    labelsColor:                root._axisLabelColor
                     tickCount:                  5
-                    gridLineColor:              applyOpacity(qgcPal.text, 0.25)
+                    gridLineColor:              root._axisGridColor
                 }
 
                 ValueAxis {
@@ -91,9 +97,9 @@ Rectangle {
                     lineVisible:                true
                     labelsFont.family:          ScreenTools.fixedFontFamily
                     labelsFont.pointSize:       ScreenTools.smallFontPointSize
-                    labelsColor:                qgcPal.text
+                    labelsColor:                root._axisLabelColor
                     tickCount:                  4
-                    gridLineColor:              applyOpacity(qgcPal.text, 0.25)
+                    gridLineColor:              root._axisGridColor
                 }
 
                 LineSeries {
@@ -101,6 +107,8 @@ Rectangle {
                     axisX:      axisX
                     axisY:      axisY
                     visible:    true
+                    color:      "#1f7aff"
+                    width:      2.5
 
                     XYPoint { x: 0; y: _unitsConversion.metersToAppSettingsVerticalDistanceUnits(_minAMSLAltitude) }
                     XYPoint { x: _unitsConversion.metersToAppSettingsHorizontalDistanceUnits(_missionTotalDistance); y: _unitsConversion.metersToAppSettingsVerticalDistanceUnits(_maxAMSLAltitude) }

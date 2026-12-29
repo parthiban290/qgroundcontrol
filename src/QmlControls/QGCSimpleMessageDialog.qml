@@ -19,6 +19,13 @@ QGCPopupDialog {
     property var    acceptFunction: null        // Mainly used by MainRootWindow.showMessage to specify accept function in call
     property var    closeFunction:  null
 
+    // Always use the rounded "card + full-width buttons" design for message/confirm dialogs
+    _settingsLook: true
+
+    // Compact, professional card width (was a third of the window -> far too large)
+    readonly property real _cardTextWidth: Math.min(Math.max(ScreenTools.defaultFontPixelWidth * 44, headerMinWidth),
+                                                     mainWindow.width * 0.34)
+
     onAccepted: {
         if (acceptFunction) {
             acceptFunction()
@@ -34,9 +41,9 @@ QGCPopupDialog {
     ColumnLayout {
         QGCLabel {
             id:                     label
-            Layout.preferredWidth:  (typeof mainWindow !== "undefined" && mainWindow.settingsPageOpen) ? Math.max(ScreenTools.defaultFontPixelWidth * 42, headerMinWidth) : Math.max(mainWindow.width / (ScreenTools.isMobile ? 2 : 3), headerMinWidth)
+            Layout.preferredWidth:  _cardTextWidth
             wrapMode:               Text.WordWrap
-            color:                  (typeof mainWindow !== "undefined" && mainWindow.settingsPageOpen) ? (QGroundControl.globalPalette.globalTheme === QGCPalette.Light ? "#1F2328" : "#E6EAF0") : QGroundControl.globalPalette.text
+            color:                  QGroundControl.globalPalette.globalTheme === QGCPalette.Light ? "#1F2328" : "#E6EAF0"
         }
     }
 }

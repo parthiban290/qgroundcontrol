@@ -40,6 +40,9 @@ AnalyzePage {
     readonly property real _barBadValue:    60.0
     readonly property real _barMidValue:    30.0
 
+    readonly property bool  _light:    qgcPal.globalTheme === QGCPalette.Light
+    readonly property color _cContent: _light ? "#FFFFFF" : "#202020"
+
     QGCPalette { id:qgcPal; colorGroupEnabled: true }
 
     Component {
@@ -213,7 +216,7 @@ AnalyzePage {
 
             Rectangle {
                 anchors.fill:   parent
-                color:          qgcPal.window
+                color:          _cContent
                 opacity:        0.75
                 visible:        !_available
 

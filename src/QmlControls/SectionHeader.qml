@@ -11,11 +11,9 @@ CheckBox {
     checked:        true
     leftPadding:    0
 
-    property var            color:          qgcPal.text
+    property var            color:          qgcPal.globalTheme === QGCPalette.Light ? "#6b7280" : "#a0a0a0"
     property bool           showSpacer:     true
     property ButtonGroup    buttonGroup:    null
-
-    property real _sectionSpacer: ScreenTools.defaultFontPixelWidth / 2  // spacing between section headings
 
     onButtonGroupChanged: {
         if (buttonGroup) {
@@ -25,33 +23,27 @@ CheckBox {
 
     QGCPalette { id: qgcPal; colorGroupEnabled: enabled }
 
+    // design: small muted uppercase heading with letter-spacing, no divider line
     contentItem: ColumnLayout {
-        Item {
-            Layout.preferredHeight: control._sectionSpacer
-            width:                  1
-            visible:                control.showSpacer
-        }
-
         QGCLabel {
-            text:               control.text
+            text:               control.text.toUpperCase()
             color:              control.color
+            font.bold:          true
+            font.pointSize:     ScreenTools.smallFontPointSize
+            font.letterSpacing: 0.8
             Layout.fillWidth:   true
+            Layout.topMargin:   control.showSpacer ? Math.round(ScreenTools.defaultFontPixelHeight * 0.875) : 0
+            Layout.bottomMargin: Math.round(ScreenTools.defaultFontPixelHeight * 0.15)
 
             QGCColoredImage {
                 anchors.right:          parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                width:                  parent.height / 2
+                width:                  parent.height * 0.55
                 height:                 width
                 source:                 "/qmlimages/arrow-down.png"
                 color:                  qgcPal.text
                 visible:                !control.checked
             }
-        }
-
-        Rectangle {
-            Layout.fillWidth:   true
-            height:             1
-            color:              qgcPal.text
         }
     }
 

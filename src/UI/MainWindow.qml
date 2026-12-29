@@ -31,6 +31,7 @@ ApplicationWindow {
 
     property bool   _utmspSendActTrigger
     property bool   _utmspStartTelemetry
+    property bool   _customLinksOpen                            // custom: left-rail Links card (and the map status pill) toggle this
 
     Component.onCompleted: {
         // Start the sequence of first run prompt(s)
@@ -275,12 +276,28 @@ ApplicationWindow {
         id:                     flyView
         anchors.fill:           parent
         utmspSendActTrigger:    _utmspSendActTrigger
+
+        // Fade the view in whenever it becomes visible (page transition).
+        opacity: 1
+        onVisibleChanged: if (visible) _flyViewFade.restart()
+        SequentialAnimation {
+            id: _flyViewFade
+            NumberAnimation { target: flyView; property: "opacity"; from: 0; to: 1; duration: 180; easing.type: Easing.OutCubic }
+        }
     }
 
     PlanView {
         id:             planView
         anchors.fill:   parent
         visible:        false
+
+        // Fade the view in whenever it becomes visible (page transition).
+        opacity: 1
+        onVisibleChanged: if (visible) _planViewFade.restart()
+        SequentialAnimation {
+            id: _planViewFade
+            NumberAnimation { target: planView; property: "opacity"; from: 0; to: 1; duration: 180; easing.type: Easing.OutCubic }
+        }
     }
 
     footer: LogReplayStatusBar {
@@ -481,7 +498,9 @@ ApplicationWindow {
         property alias toolSource:  toolDrawerLoader.source
         property var toolIcon
         // Application Settings draws its own back button, so the top bar is hidden for it
-        readonly property bool _hideToolbar: toolSource.toString().indexOf("AppSettings.qml") >= 0
+        readonly property bool _hideToolbar: toolSource.toString().indexOf("AppSettings.qml") >= 0 ||
+                                             toolSource.toString().indexOf("SetupView.qml") >= 0 ||
+                                             toolSource.toString().indexOf("AnalyzeView.qml") >= 0
 
         onVisibleChanged: {
             if (!toolDrawer.visible) {
@@ -540,6 +559,10 @@ ApplicationWindow {
             anchors.right:  parent.right
             anchors.top:    toolDrawerToolbar.bottom
             anchors.bottom: parent.bottom
+
+            // Fade each tool page in once its QML has loaded (page transition).
+            opacity:        status === Loader.Ready ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
             Connections {
                 target:                 toolDrawerLoader.item
@@ -711,8 +734,10 @@ ApplicationWindow {
                 id:             backgroundRect
                 anchors.fill:   parent
                 color:          QGroundControl.globalPalette.window
-                radius:         indicatorDrawer._margins
-                opacity:        0.85
+                radius:         12
+                border.color:   QGroundControl.globalPalette.groupBorder
+                border.width:   1
+                opacity:        1.0
             }
 
             Rectangle {

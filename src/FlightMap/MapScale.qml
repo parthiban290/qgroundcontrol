@@ -14,6 +14,7 @@ import QGroundControl
 import QGroundControl.Controls
 import QGroundControl.ScreenTools
 import QGroundControl.SettingsManager
+import QGroundControl.Palette
 
 /// Map scale control
 Item {
@@ -21,11 +22,14 @@ Item {
     width:  buttonsOnLeft || !_zoomButtonsVisible ? rightEnd.x + rightEnd.width : zoomDownButton.x + zoomDownButton.width
     height: rightEnd.y + rightEnd.height
 
+    QGCPalette { id: qgcPal }
+
     property var    mapControl                      ///< Map control for which this scale control is being used
     property bool   terrainButtonVisible:   false
     property alias  terrainButtonChecked:   terrainButton.checked
     property bool   zoomButtonsVisible:     true
     property bool   buttonsOnLeft:          true    ///< Buttons to left/right of scale bar
+    property bool   planStyle:              false   ///< Plan view look: neutral rounded card buttons (no accent green)
 
     signal terrainButtonClicked
 
@@ -193,7 +197,10 @@ Item {
         leftPadding:        topPadding
         iconSource:         "/res/terrain.svg"
         width:              height
-        opacity:            0.75
+        opacity:            scale.planStyle ? 1.0 : 0.75
+        neutralStyle:       scale.planStyle
+        backRadius:         scale.planStyle ? 10 : ScreenTools.buttonBorderRadius
+        showBorder:         scale.planStyle ? true : (qgcPal.globalTheme === QGCPalette.Light)
         visible:            terrainButtonVisible
         onClicked:          terrainButtonClicked()
     }
@@ -206,7 +213,10 @@ Item {
         anchors.left:       terrainButton.visible ? terrainButton.right : terrainButton.left
         text:               qsTr("+")
         width:              height
-        opacity:            0.75
+        opacity:            scale.planStyle ? 1.0 : 0.75
+        neutralStyle:       scale.planStyle
+        backRadius:         scale.planStyle ? 10 : ScreenTools.buttonBorderRadius
+        showBorder:         scale.planStyle ? true : (qgcPal.globalTheme === QGCPalette.Light)
         visible:            _zoomButtonsVisible
         onClicked:          mapControl.zoomLevel += 0.5
     }
@@ -219,7 +229,10 @@ Item {
         anchors.left:       zoomUpButton.right
         text:               qsTr("-")
         width:              height
-        opacity:            0.75
+        opacity:            scale.planStyle ? 1.0 : 0.75
+        neutralStyle:       scale.planStyle
+        backRadius:         scale.planStyle ? 10 : ScreenTools.buttonBorderRadius
+        showBorder:         scale.planStyle ? true : (qgcPal.globalTheme === QGCPalette.Light)
         visible:            _zoomButtonsVisible
         onClicked:          mapControl.zoomLevel -= 0.5
     }

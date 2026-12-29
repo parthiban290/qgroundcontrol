@@ -19,10 +19,26 @@ Button {
     focusPolicy:    Qt.ClickFocus
     font.family:    ScreenTools.normalFontFamily
     text:           ""
+
+    // Subtle global micro-interaction: every QGCButton in QGC (all pages) now
+    // gives press/hover feedback. Scale never affects layout.
+    scale:          pressed ? 0.965 : (enabled && hovered ? 1.02 : 1.0)
+    transformOrigin: Item.Center
+    Behavior on scale { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }
     property bool   primary:        false                               ///< primary button for a group of buttons
+    // Popup dialogs: neutral grey interaction (light grey -> grey -> dark grey).
+    // The app's green accent (buttonHighlight) is intentionally NOT used in dialogs.
+    property bool   dialogStyle:    false
+    // Forces the rounded "settings" button look outside the settings page (used by dialogs)
+    property bool   settingsStyleOverride: false
     // Application Settings page only: rounded-rectangle buttons (8 px radius)
-    readonly property bool _settingsStyle: (typeof mainWindow !== "undefined") && mainWindow.settingsPageOpen
+    readonly property bool _settingsStyle: settingsStyleOverride || ((typeof mainWindow !== "undefined") && mainWindow.settingsPageOpen)
+    readonly property color _dialogHover: qgcPal.globalTheme === QGCPalette.Light ? "#E2E4E9" : "#4A4A4A"
+    readonly property color _dialogPress: qgcPal.globalTheme === QGCPalette.Light ? "#C6CAD1" : "#2E2E2E"
     property bool   showBorder:     _settingsStyle || qgcPal.globalTheme === QGCPalette.Light
+    // Opt-in flat neutral look: white card, 1px grey border, grey hover/selected (never mint)
+    property bool   neutralStyle:   false
+    readonly property bool _neutralLight: qgcPal.globalTheme === QGCPalette.Light
     property real   backRadius:     _settingsStyle ? 8 : ScreenTools.buttonBorderRadius
     property real   heightFactor:   0.5
     property string iconSource:     ""
@@ -50,15 +66,23 @@ Button {
         implicitWidth:  ScreenTools.implicitButtonWidth
         implicitHeight: ScreenTools.implicitButtonHeight
         border.width:   showBorder ? 1 : 0
-        border.color:   _hasSettingsFill ? settingsFill : ((_settingsStyle && qgcPal.globalTheme === QGCPalette.Dark) ? "#606060" : qgcPal.buttonBorder)
-        color:          _hasSettingsFill ? settingsFill : (_settingsStyle ? (qgcPal.globalTheme === QGCPalette.Dark ? "#404040" : "#F1F3F8") : qgcPal.button)
+        border.color:   neutralStyle ? (_neutralLight ? "#d6d7dc" : "#606060")
+                        : (_hasSettingsFill ? settingsFill : ((_settingsStyle && qgcPal.globalTheme === QGCPalette.Dark) ? "#606060" : qgcPal.buttonBorder))
+        color:          neutralStyle ? (_neutralLight ? "#ffffff" : "#202020")
+                        : (_hasSettingsFill ? settingsFill : (_settingsStyle ? (qgcPal.globalTheme === QGCPalette.Dark ? "#404040" : "#F1F3F8") : qgcPal.button))
         Rectangle {
             anchors.fill:   parent
             radius:         parent.radius
-            color:          _hasSettingsFill ? "#000000" : (_settingsStyle ? (_showHighlight ? _setPress : _setHover) : qgcPal.buttonHighlight)
-            opacity:        _hasSettingsFill ? ((_showHighlight || (control.enabled && control.hovered)) ? 0.15 : 0)
+            color:          neutralStyle ? (_neutralLight ? (control._showHighlight ? "#d1d2d8" : "#e0e1e5") : (control._showHighlight ? "#2E3B4B" : "#222D3A"))
+                            : (_hasSettingsFill ? (dialogStyle ? (_showHighlight ? _dialogPress : _dialogHover) : "#000000")
+                            : dialogStyle ? (_showHighlight ? _dialogPress : _dialogHover)
+                            : (_settingsStyle ? (_showHighlight ? _setPress : _setHover) : qgcPal.buttonHighlight))
+            opacity:        neutralStyle ? ((control._showHighlight || (control.enabled && control.hovered)) ? 1 : 0)
+                            : (_hasSettingsFill ? ((_showHighlight || (control.enabled && control.hovered)) ? (dialogStyle ? 1 : 0.15) : 0)
+                            : dialogStyle ? ((_showHighlight || (control.enabled && control.hovered)) ? 1 : 0)
                             : (_settingsStyle ? ((_showHighlight || (control.enabled && control.hovered)) ? 1 : 0)
-                                              : (_showHighlight ? 1 : control.enabled && control.hovered ? .2 : 0))
+                                              : (_showHighlight ? 1 : control.enabled && control.hovered ? .2 : 0)))
+            Behavior on opacity { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
         }
     }
     contentItem: RowLayout {
@@ -81,7 +105,8 @@ Button {
                 font.pointSize:         control.pointSize
                 font.family:            control.font.family
                 font.weight:            fontWeight
-                color:                  _hasSettingsFill ? settingsTextColor : ((_showHighlight && !_settingsStyle) ? qgcPal.buttonHighlightText : (primary ? qgcPal.primaryButtonText : qgcPal.buttonText))
+                color:                  neutralStyle ? (_neutralLight ? "#1f2328" : "#E6EAF0")
+                                        : (_hasSettingsFill ? settingsTextColor : ((_showHighlight && !_settingsStyle) ? qgcPal.buttonHighlightText : (primary ? qgcPal.primaryButtonText : qgcPal.buttonText)))
                 visible:                control.text !== ""
             }
     }

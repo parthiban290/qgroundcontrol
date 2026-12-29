@@ -262,9 +262,20 @@ Rectangle {
                         }
                         background: Rectangle {
                             radius: 10
-                            color:  sideBtn.checked || sideBtn.pressed ? (settingsView._light ? "#007AFF" : settingsView._cItemSelected)
+                            color:  sideBtn.checked || sideBtn.pressed ? settingsView._cItemSelected
                                     : sideBtn.hovered ? settingsView._cItemHover
                                     : "transparent"
+                            Behavior on color { ColorAnimation { duration: 120 } }
+                            Rectangle {
+                                anchors.left:           parent.left
+                                anchors.verticalCenter: parent.verticalCenter
+                                width:                  (sideBtn.hovered || sideBtn.checked || sideBtn.pressed) ? 3 : 0
+                                height:                 parent.height * 0.55
+                                radius:                 2
+                                color:                  sideBtn.textColor
+                                visible:                width > 0
+                                Behavior on width { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                            }
                         }
                         contentItem: RowLayout {
                             spacing: ScreenTools.defaultFontPixelWidth
@@ -275,6 +286,8 @@ Rectangle {
                                 Layout.alignment:       Qt.AlignVCenter
                                 radius:                 7
                                 color:                  model.badgeColor ? model.badgeColor : "#6B7280"
+                                scale:                  sideBtn.hovered ? 1.1 : 1.0
+                                Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
                                 QGCColoredImage {
                                     anchors.centerIn:   parent
                                     source:             sideBtn.icon.source
@@ -288,7 +301,7 @@ Rectangle {
                                 Layout.fillWidth:    true
                                 Layout.alignment:    Qt.AlignVCenter
                                 text:                sideBtn.text
-                                color:               (sideBtn.checked && settingsView._light) ? "#FFFFFF" : sideBtn.textColor
+                                color:               sideBtn.textColor
                                 font.pointSize:      ScreenTools.defaultFontPointSize * 0.95
                                 horizontalAlignment: QGCLabel.AlignLeft
                             }

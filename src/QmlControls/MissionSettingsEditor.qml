@@ -16,9 +16,10 @@ Rectangle {
     id:                 valuesRect
     width:              availableWidth
     height:             valuesColumn.height + (_margin * 2)
-    color:              qgcPal.windowShadeDark
+    // card-style inner block: soft neutral fill in light theme, stock shade in dark
+    color:              qgcPal.globalTheme === QGCPalette.Light ? "#ecedf0" : qgcPal.windowShadeDark
     visible:            missionItem.isCurrentItem
-    radius:             _radius
+    radius:             10
 
     property var    _masterControler:               masterController
     property var    _missionController:             _masterControler.missionController
@@ -66,7 +67,7 @@ Rectangle {
 
         QGCLabel {
             text:           qsTr("All Altitudes")
-            font.pointSize: ScreenTools.smallFontPointSize
+            font.pixelSize: Math.round(ScreenTools.defaultFontPixelHeight * 0.75)
         }
         MouseArea {
             Layout.preferredWidth:  childrenRect.width
@@ -113,7 +114,7 @@ Rectangle {
 
         QGCLabel {
             text:           qsTr("Initial Waypoint Alt")
-            font.pointSize: ScreenTools.smallFontPointSize
+            font.pixelSize: Math.round(ScreenTools.defaultFontPixelHeight * 0.75)
         }
         FactTextField {
             fact:               QGroundControl.settingsManager.appSettings.defaultMissionItemAltitude
@@ -158,7 +159,7 @@ Rectangle {
                 text:                   qsTr("Above camera commands will take affect immediately upon mission start.")
                 wrapMode:               Text.WordWrap
                 horizontalAlignment:    Text.AlignHCenter
-                font.pointSize:         ScreenTools.smallFontPointSize
+                font.pixelSize: Math.round(ScreenTools.defaultFontPixelHeight * 0.75)
                 visible:                _showCameraSection && cameraSection.checked
             }
 
@@ -216,7 +217,7 @@ Rectangle {
                     Layout.alignment:       Qt.AlignHCenter
                     Layout.fillWidth:       true
                     wrapMode:               Text.WordWrap
-                    font.pointSize:         ScreenTools.smallFontPointSize
+                    font.pixelSize: Math.round(ScreenTools.defaultFontPixelHeight * 0.75)
                     text:                   qsTr("The following speed values are used to calculate total mission time. They do not affect the flight speed for the mission.")
                     visible:                _showCruiseSpeed || _showHoverSpeed
                 }
@@ -278,7 +279,7 @@ Rectangle {
                 QGCLabel {
                     width:                  parent.width
                     wrapMode:               Text.WordWrap
-                    font.pointSize:         ScreenTools.smallFontPointSize
+                    font.pixelSize: Math.round(ScreenTools.defaultFontPixelHeight * 0.75)
                     text:                   qsTr("Actual position set by vehicle at flight time.")
                     horizontalAlignment:    Text.AlignHCenter
                 }

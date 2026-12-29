@@ -59,7 +59,7 @@ Rectangle {
         QGCLabel {
             width:          parent.width
             wrapMode:       Text.WordWrap
-            font.pointSize: ScreenTools.smallFontPointSize
+            font.pixelSize: Math.round(ScreenTools.defaultFontPixelHeight * 0.75)
             text:           missionItem.rawEdit ?
                                 qsTr("Provides advanced access to all commands/parameters. Be very careful!") :
                                 missionItem.commandDescription
@@ -105,6 +105,7 @@ Rectangle {
                                         qsTr("Click in map to set planned Launch location.")
                 Layout.fillWidth:   true
                 wrapMode:           Text.WordWrap
+                font.pixelSize:     Math.round(ScreenTools.defaultFontPixelHeight * 0.75)
                 visible:            missionItem.isTakeoffItem && !missionItem.launchCoordinate.isValid
             }
         }
@@ -124,7 +125,7 @@ Rectangle {
                 QGCLabel {
                     Layout.fillWidth:   true
                     wrapMode:           Text.WordWrap
-                    font.pointSize:     ScreenTools.smallFontPointSize
+                    font.pixelSize: Math.round(ScreenTools.defaultFontPixelHeight * 0.75)
                     text:               qsTr("Altitude below specifies the approximate altitude of the ground. Normally 0 for landing back at original launch location.")
                     visible:            missionItem.isLandCommand
                 }
@@ -154,7 +155,7 @@ Rectangle {
                         QGCLabel {
                             Layout.alignment:   Qt.AlignBaseline
                             text:               qsTr("Altitude")
-                            font.pointSize:     ScreenTools.smallFontPointSize
+                            font.pixelSize: Math.round(ScreenTools.defaultFontPixelHeight * 0.75)
                         }
                         QGCLabel {
                             id:                 altModeLabel
@@ -178,7 +179,7 @@ Rectangle {
                 }
 
                 QGCLabel {
-                    font.pointSize:     ScreenTools.smallFontPointSize
+                    font.pixelSize: Math.round(ScreenTools.defaultFontPixelHeight * 0.75)
                     text:               qsTr("Actual AMSL alt sent: %1 %2").arg(missionItem.amslAltAboveTerrain.valueString).arg(missionItem.amslAltAboveTerrain.units)
                     visible:            missionItem.altitudeMode === QGroundControl.AltitudeModeCalcAboveTerrain
                 }
@@ -197,7 +198,7 @@ Rectangle {
                         spacing:            0
 
                         QGCLabel {
-                            font.pointSize: ScreenTools.smallFontPointSize
+                            font.pixelSize: Math.round(ScreenTools.defaultFontPixelHeight * 0.75)
                             text:           object.name
                             visible:        object.name !== ""
                         }

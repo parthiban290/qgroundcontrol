@@ -8,6 +8,7 @@
  ****************************************************************************/
 
 #include "QGroundControlQmlGlobal.h"
+#include <QtGui/QGuiApplication>
 
 #include "QGCApplication.h"
 #include "QGCCorePlugin.h"
@@ -398,7 +399,8 @@ QString QGroundControlQmlGlobal::telemetryFileExtension() const
 
 QString QGroundControlQmlGlobal::appName()
 {
-    return QCoreApplication::applicationName();
+    const QString display = QGuiApplication::applicationDisplayName();
+    return display.isEmpty() ? QCoreApplication::applicationName() : display;
 }
 
 void QGroundControlQmlGlobal::deleteAllSettingsNextBoot()

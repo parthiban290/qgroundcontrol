@@ -19,73 +19,108 @@ import QGroundControl.Palette
 
 ColumnLayout {
     id:         root
-    spacing:    ScreenTools.defaultFontPixelWidth * 0.5
+    spacing:    0
 
     property var    map
     property var    fitFunctions
     property bool   showMission:          true
     property bool   showAllItems:         true
 
-    QGCLabel { text: qsTr("Center map on:") }
+    readonly property real _scale: Math.max(0.85, Math.min(1.25, ScreenTools.defaultFontPixelHeight / 18))
+    readonly property real _rowW:  Math.round(212 * _scale)
+    QGCPalette { id: qgcPal }
 
-    QGCButton {
-        text:               qsTr("Mission")
-        Layout.fillWidth:   true
-        visible:            showMission
+    QGCLabel {
+        text:                qsTr("CENTER MAP ON")
+        color:               qgcPal.globalTheme === QGCPalette.Light ? "#6b7280" : "#a0a0a0"
+        font.pointSize:      ScreenTools.smallFontPointSize
+        font.bold:           true
+        font.letterSpacing:  0.8
+        Layout.leftMargin:   10
+        Layout.topMargin:    2
+        Layout.bottomMargin: 6
+    }
 
+    PanelRowButton {
+        Layout.fillWidth:      true
+        Layout.preferredWidth: root._rowW
+        bullet:                true
+        text:                  qsTr("Mission")
+        visible:               showMission
         onClicked: {
             dropPanel.hide()
             fitFunctions.fitMapViewportToMissionItems()
         }
     }
 
-    QGCButton {
-        text:               qsTr("All items")
-        Layout.fillWidth:   true
-        visible:            showAllItems
-
+    PanelRowButton {
+        Layout.fillWidth:      true
+        Layout.preferredWidth: root._rowW
+        bullet:                true
+        text:                  qsTr("All items")
+        visible:               showAllItems
         onClicked: {
             dropPanel.hide()
             fitFunctions.fitMapViewportToAllItems()
         }
     }
 
-    QGCButton {
-        text:               qsTr("Launch")
-        Layout.fillWidth:   true
-
+    PanelRowButton {
+        Layout.fillWidth:      true
+        Layout.preferredWidth: root._rowW
+        bullet:                true
+        text:                  qsTr("Launch")
         onClicked: {
             dropPanel.hide()
             map.center = fitFunctions.fitHomePosition()
         }
     }
 
-    QGCButton {
-        text:               qsTr("Vehicle")
-        Layout.fillWidth:   true
-        enabled:            globals.activeVehicle && globals.activeVehicle.coordinate.isValid
+    Rectangle {
+        Layout.fillWidth:       true
+        Layout.preferredHeight: 1
+        Layout.topMargin:       6
+        Layout.bottomMargin:    6
+        color:                  qgcPal.globalTheme === QGCPalette.Light ? "#e3e4e8" : "#404040"
+    }
 
+    PanelRowButton {
+        Layout.fillWidth:      true
+        Layout.preferredWidth: root._rowW
+        bullet:                true
+        text:                  qsTr("Vehicle")
+        enabled:               globals.activeVehicle && globals.activeVehicle.coordinate.isValid
         onClicked: {
             dropPanel.hide()
             map.center = globals.activeVehicle.coordinate
         }
     }
 
-    QGCButton {
-        text:               qsTr("Current Location")
-        Layout.fillWidth:   true
-        enabled:            map.gcsPosition.isValid
-
+    PanelRowButton {
+        Layout.fillWidth:      true
+        Layout.preferredWidth: root._rowW
+        bullet:                true
+        text:                  qsTr("Current Location")
+        enabled:               map.gcsPosition.isValid
         onClicked: {
             dropPanel.hide()
             map.center = map.gcsPosition
         }
     }
 
-    QGCButton {
-        text:               qsTr("Specified Location")
-        Layout.fillWidth:   true
+    Rectangle {
+        Layout.fillWidth:       true
+        Layout.preferredHeight: 1
+        Layout.topMargin:       6
+        Layout.bottomMargin:    6
+        color:                  qgcPal.globalTheme === QGCPalette.Light ? "#e3e4e8" : "#404040"
+    }
 
+    PanelRowButton {
+        Layout.fillWidth:      true
+        Layout.preferredWidth: root._rowW
+        bullet:                true
+        text:                  qsTr("Specified Location")
         onClicked: {
             dropPanel.hide()
             map.centerToSpecifiedLocation()

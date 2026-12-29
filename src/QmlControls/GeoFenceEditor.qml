@@ -8,6 +8,7 @@ import QGroundControl.ScreenTools
 import QGroundControl.Controls
 import QGroundControl.FactSystem
 import QGroundControl.FactControls
+import QGroundControl.Palette
 
 QGCFlickable {
     id:             root
@@ -26,11 +27,13 @@ QGCFlickable {
         anchors.left:   parent.left
         anchors.right:  parent.right
         height: geoFenceItems.y + geoFenceItems.height + (_margin * 2)
-        radius: _radius
-        color:  qgcPal.missionItemEditor
+        radius: 0
+        color:  "transparent"
 
         QGCLabel {
             id:                 geoFenceLabel
+            height:             0
+            visible:            false
             anchors.margins:    _margin
             anchors.left:       parent.left
             anchors.top:        parent.top
@@ -45,8 +48,8 @@ QGCFlickable {
             anchors.right:      parent.right
             anchors.top:        geoFenceLabel.bottom
             height:             fenceColumn.y + fenceColumn.height + (_margin * 2)
-            color:              qgcPal.windowShadeDark
-            radius:             _radius
+            color:              "transparent"
+            radius:             0
 
             Column {
                 id:                 fenceColumn
@@ -60,7 +63,8 @@ QGCFlickable {
                     anchors.left:       parent.left
                     anchors.right:      parent.right
                     wrapMode:           Text.WordWrap
-                    font.pointSize:     myGeoFenceController.supported ? ScreenTools.smallFontPointSize : ScreenTools.defaultFontPointSize
+                    color:              qgcPal.globalTheme === QGCPalette.Light ? "#4a5058" : "#C9CED6"
+                    font.pixelSize:     Math.round(ScreenTools.defaultFontPixelHeight * 0.72)
                     text:               myGeoFenceController.supported ?
                                             qsTr("GeoFencing allows you to set a virtual fence around the area you want to fly in.") :
                                             qsTr("This vehicle does not support GeoFence.")
@@ -116,27 +120,45 @@ QGCFlickable {
                         text:           qsTr("Insert GeoFence")
                     }
 
-                    QGCButton {
-                        Layout.fillWidth:   true
-                        text:               qsTr("Polygon Fence")
+                    RowLayout {
+                        anchors.left:       parent.left
+                        anchors.right:      parent.right
+                        spacing:            _margin
 
-                        onClicked: {
-                            var rect = Qt.rect(flightMap.centerViewport.x, flightMap.centerViewport.y, flightMap.centerViewport.width, flightMap.centerViewport.height)
-                            var topLeftCoord = flightMap.toCoordinate(Qt.point(rect.x, rect.y), false /* clipToViewPort */)
-                            var bottomRightCoord = flightMap.toCoordinate(Qt.point(rect.x + rect.width, rect.y + rect.height), false /* clipToViewPort */)
-                            myGeoFenceController.addInclusionPolygon(topLeftCoord, bottomRightCoord)
+                        QGCButton {
+                            Layout.fillWidth:       true
+                            Layout.preferredHeight: Math.round(ScreenTools.defaultFontPixelHeight * 2.1)
+                            settingsStyleOverride:  true
+                            showBorder:             false
+                            backRadius:             8
+                            backgroundColor:        qgcPal.globalTheme === QGCPalette.Light ? "#ecedf0" : "#404040"
+                            fontWeight:             Font.Medium
+                            text:                   qsTr("Polygon")
+
+                            onClicked: {
+                                var rect = Qt.rect(flightMap.centerViewport.x, flightMap.centerViewport.y, flightMap.centerViewport.width, flightMap.centerViewport.height)
+                                var topLeftCoord = flightMap.toCoordinate(Qt.point(rect.x, rect.y), false /* clipToViewPort */)
+                                var bottomRightCoord = flightMap.toCoordinate(Qt.point(rect.x + rect.width, rect.y + rect.height), false /* clipToViewPort */)
+                                myGeoFenceController.addInclusionPolygon(topLeftCoord, bottomRightCoord)
+                            }
                         }
-                    }
 
-                    QGCButton {
-                        Layout.fillWidth:   true
-                        text:               qsTr("Circular Fence")
+                        QGCButton {
+                            Layout.fillWidth:       true
+                            Layout.preferredHeight: Math.round(ScreenTools.defaultFontPixelHeight * 2.1)
+                            settingsStyleOverride:  true
+                            showBorder:             false
+                            backRadius:             8
+                            backgroundColor:        qgcPal.globalTheme === QGCPalette.Light ? "#ecedf0" : "#404040"
+                            fontWeight:             Font.Medium
+                            text:                   qsTr("Circular")
 
-                        onClicked: {
-                            var rect = Qt.rect(flightMap.centerViewport.x, flightMap.centerViewport.y, flightMap.centerViewport.width, flightMap.centerViewport.height)
-                            var topLeftCoord = flightMap.toCoordinate(Qt.point(rect.x, rect.y), false /* clipToViewPort */)
-                            var bottomRightCoord = flightMap.toCoordinate(Qt.point(rect.x + rect.width, rect.y + rect.height), false /* clipToViewPort */)
-                            myGeoFenceController.addInclusionCircle(topLeftCoord, bottomRightCoord)
+                            onClicked: {
+                                var rect = Qt.rect(flightMap.centerViewport.x, flightMap.centerViewport.y, flightMap.centerViewport.width, flightMap.centerViewport.height)
+                                var topLeftCoord = flightMap.toCoordinate(Qt.point(rect.x, rect.y), false /* clipToViewPort */)
+                                var bottomRightCoord = flightMap.toCoordinate(Qt.point(rect.x + rect.width, rect.y + rect.height), false /* clipToViewPort */)
+                                myGeoFenceController.addInclusionCircle(topLeftCoord, bottomRightCoord)
+                            }
                         }
                     }
 
@@ -147,9 +169,23 @@ QGCFlickable {
                         text:           qsTr("Polygon Fences")
                     }
 
-                    QGCLabel {
-                        text:       qsTr("None")
-                        visible:    polygonSection.checked && myGeoFenceController.polygons.count === 0
+                    Rectangle {
+                        anchors.left:       parent.left
+                        anchors.right:      parent.right
+                        height:             emptyPolyLabel.implicitHeight + Math.round(ScreenTools.defaultFontPixelHeight * 1.8)
+                        radius:             10
+                        color:              qgcPal.globalTheme === QGCPalette.Light ? "#ffffff" : "#202020"
+                        border.width:       1
+                        border.color:       qgcPal.globalTheme === QGCPalette.Light ? "#cdced4" : "#606060"
+                        visible:            polygonSection.checked && myGeoFenceController.polygons.count === 0
+
+                        QGCLabel {
+                            id:             emptyPolyLabel
+                            anchors.centerIn: parent
+                            text:           qsTr("None yet")
+                            color:          qgcPal.globalTheme === QGCPalette.Light ? "#6b7280" : "#a0a0a0"
+                            font.pixelSize: Math.round(ScreenTools.defaultFontPixelHeight * 0.72)
+                        }
                     }
 
                     GridLayout {
@@ -222,9 +258,23 @@ QGCFlickable {
                         text:           qsTr("Circular Fences")
                     }
 
-                    QGCLabel {
-                        text:       qsTr("None")
-                        visible:    circleSection.checked && myGeoFenceController.circles.count === 0
+                    Rectangle {
+                        anchors.left:       parent.left
+                        anchors.right:      parent.right
+                        height:             emptyCircleLabel.implicitHeight + Math.round(ScreenTools.defaultFontPixelHeight * 1.8)
+                        radius:             10
+                        color:              qgcPal.globalTheme === QGCPalette.Light ? "#ffffff" : "#202020"
+                        border.width:       1
+                        border.color:       qgcPal.globalTheme === QGCPalette.Light ? "#cdced4" : "#606060"
+                        visible:            circleSection.checked && myGeoFenceController.circles.count === 0
+
+                        QGCLabel {
+                            id:             emptyCircleLabel
+                            anchors.centerIn: parent
+                            text:           qsTr("None yet")
+                            color:          qgcPal.globalTheme === QGCPalette.Light ? "#6b7280" : "#a0a0a0"
+                            font.pixelSize: Math.round(ScreenTools.defaultFontPixelHeight * 0.72)
+                        }
                     }
 
                     GridLayout {
@@ -315,19 +365,31 @@ QGCFlickable {
                     }
 
                     QGCButton {
-                        text:               qsTr("Add Breach Return Point")
+                        text:               qsTr("Set return point")
                         visible:            breachReturnSection.visible && !myGeoFenceController.breachReturnPoint.isValid
                         anchors.left:       parent.left
                         anchors.right:      parent.right
+                        height:             Math.round(ScreenTools.defaultFontPixelHeight * 2.4)
+                        settingsStyleOverride: true
+                        showBorder:         false
+                        backRadius:         10
+                        backgroundColor:    qgcPal.globalTheme === QGCPalette.Light ? "#ecedf0" : "#404040"
+                        fontWeight:         Font.Medium
 
                         onClicked: myGeoFenceController.breachReturnPoint = flightMap.center
                     }
 
                     QGCButton {
-                        text:               qsTr("Remove Breach Return Point")
+                        text:               qsTr("Remove return point")
                         visible:            breachReturnSection.visible && myGeoFenceController.breachReturnPoint.isValid
                         anchors.left:       parent.left
                         anchors.right:      parent.right
+                        height:             Math.round(ScreenTools.defaultFontPixelHeight * 2.4)
+                        settingsStyleOverride: true
+                        showBorder:         false
+                        backRadius:         10
+                        backgroundColor:    qgcPal.globalTheme === QGCPalette.Light ? "#ecedf0" : "#404040"
+                        fontWeight:         Font.Medium
 
                         onClicked: myGeoFenceController.breachReturnPoint = QtPositioning.coordinate()
                     }

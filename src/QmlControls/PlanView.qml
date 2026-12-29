@@ -13,6 +13,7 @@ import QtQuick.Dialogs
 import QtLocation
 import QtPositioning
 import QtQuick.Layouts
+import Qt5Compat.GraphicalEffects
 import QtQuick.Window
 
 import QGroundControl
@@ -37,7 +38,7 @@ Item {
     readonly property real  _margin:                    ScreenTools.defaultFontPixelHeight * 0.5
     readonly property real  _toolsMargin:               ScreenTools.defaultFontPixelWidth * 0.75
     readonly property real  _radius:                    ScreenTools.defaultFontPixelWidth  * 0.5
-    readonly property real  _rightPanelWidth:           Math.min(width / 3, ScreenTools.defaultFontPixelWidth * 30)
+    readonly property real  _rightPanelWidth: Math.max(200, Math.min(width * 0.18, 280))
     readonly property var   _defaultVehicleCoordinate:  QtPositioning.coordinate(37.803784, -122.462276)
     readonly property bool  _waypointsOnlyMode:         QGroundControl.corePlugin.options.missionWaypointsOnly
 
@@ -58,6 +59,22 @@ Item {
     property bool   _resetGeofencePolygon:              false   //Reset the Geofence Polygon
     property var    _vehicleID
     property bool   _triggerSubmit
+
+    // Theme tokens matching FlyViewCustomLayer.qml (responsive scale + card palette)
+    readonly property real  _u: Math.max(0.7, Math.min(1.4, Math.min(width / 1920, height / 1080)))
+    readonly property bool  _light: qgcPal.globalTheme === QGCPalette.Light
+    readonly property color _cPanel:  _light ? "#ECEDF0" : "#404040"
+    readonly property color _cCard:   _light ? "#FFFFFF" : "#202020"
+    readonly property color _cBorder: _light ? "#D6D7DC" : "#606060"
+    readonly property color _cHover:  _light ? "#E0E1E5" : "#222D3A"
+    readonly property color _cSel:    _light ? "#D1D2D8" : "#2E3B4B"
+    readonly property color _cLine:   _light ? "#CDCED4" : "#404040"
+    readonly property color _cText:   _light ? "#1F2328" : "#E6EAF0"
+    readonly property color _cMuted:  _light ? "#6B7280" : "#A0A0A0"
+    readonly property color _cAccent: _light ? "#1F7AFF" : "#4DA3FF"
+    readonly property color _cGood:   _light ? "#1E9E6E" : "#27BF89"
+    readonly property color _cWarn:   _light ? "#C9821A" : "#F7B24A"
+    readonly property color _cBad:    _light ? "#D0342C" : "#E1544C"
     property bool   _resetRegisterFlightPlan
 
     readonly property var       _layers:                    [_layerMission, _layerGeoFence, _layerRallyPoints]
@@ -128,6 +145,8 @@ Item {
                 }
 
                 QGCButton {
+                    settingsStyleOverride: true
+                    showBorder:           false
                     Layout.fillWidth:   true
                     text:               _planMasterController.dirty ?
                                             (_planMasterController.managerVehicle.isOfflineEditingVehicle ?
@@ -142,6 +161,8 @@ Item {
                 }
 
                 QGCButton {
+                    settingsStyleOverride: true
+                    showBorder:           false
                     Layout.fillWidth:   true
                     text:               _planMasterController.managerVehicle.isOfflineEditingVehicle ?
                                             qsTr("Keep Current Plan") :
@@ -329,233 +350,285 @@ Item {
     PlanViewToolBar {
         id:                     planToolBar
         planMasterController:   _planMasterController
+        visible:                false   // top bar removed per design
+    }
+
+    // Exit Plan pill (top-left) - leaves Plan view and returns to Fly view
+    Rectangle {
+        id:                 exitPlanButton
+        anchors.left:       parent.left
+        anchors.top:        parent.top
+        anchors.leftMargin: Math.round(16 * _u)
+        anchors.topMargin:  Math.round(16 * _u)
+        width:              exitRow.implicitWidth + Math.round(36 * _u)
+        height:             Math.max(32, Math.round(42 * _u))
+        radius:             Math.round(12 * _u)
+        color:              _cCard
+        border.width:       1
+        border.color:       _cBorder
+        z:                  QGroundControl.zOrderWidgets + 10
+
+        Row {
+            id:               exitRow
+            anchors.centerIn: parent
+            spacing:          Math.round(8 * _u)
+
+            QGCLabel {
+                text:                   "\u2039"
+                color:                  _cText
+                font.pixelSize:         Math.round(20 * _u)
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            QGCLabel {
+                text:                   qsTr("Exit Plan")
+                color:                  _cText
+                font.pixelSize:         Math.round(14 * _u)
+                font.weight:            Font.Medium
+                anchors.verticalCenter: parent.verticalCenter
+            }
+        }
+
+        MouseArea {
+            anchors.fill:       parent
+            onClicked:          mainWindow.showFlyView()
+        }
     }
 
     Item {
         id:             panel
         anchors.left:   parent.left
         anchors.right:  parent.right
-        anchors.top:    planToolBar.bottom
+        anchors.top:    parent.top
         anchors.bottom: parent.bottom
 
-        FlightMap {
-            id:                         editorMap
-            anchors.fill:               parent
-            mapName:                    "MissionEditor"
-            allowGCSLocationCenter:     true
-            allowVehicleLocationCenter: true
-            planView:                   true
+        // the map fills the plan page edge to edge - no inset, no radius, no outline
+        Rectangle {
+            id:             mapCard
+            anchors.fill:   parent
+            color:          "transparent"
 
-            zoomLevel:                  QGroundControl.flightMapZoom
-            center:                     QGroundControl.flightMapPosition
+            FlightMap {
+                id:                         editorMap
+                anchors.fill:               parent
+                mapName:                    "MissionEditor"
+                allowGCSLocationCenter:     true
+                allowVehicleLocationCenter: true
+                planView:                   true
 
-            // This is the center rectangle of the map which is not obscured by tools
-            property rect centerViewport:   Qt.rect(_leftToolWidth + _margin,  _margin, editorMap.width - _leftToolWidth - _rightToolWidth - (_margin * 2), (terrainStatus.visible ? terrainStatus.y : height - _margin) - _margin)
+                zoomLevel:                  QGroundControl.flightMapZoom
+                center:                     QGroundControl.flightMapPosition
 
-            property real _leftToolWidth:       toolStrip.x + toolStrip.width
-            property real _rightToolWidth:      rightPanel.width + rightPanel.anchors.rightMargin
-            property real _nonInteractiveOpacity:  0.5
+                // This is the center rectangle of the map which is not obscured by tools
+                property rect centerViewport:   Qt.rect(_leftToolWidth + _margin,  _margin, editorMap.width - _leftToolWidth - _rightToolWidth - (_margin * 2), (terrainStatus.visible ? terrainStatus.y : height - _margin) - _margin)
 
-            // Initial map position duplicates Fly view position
-            Component.onCompleted: editorMap.center = QGroundControl.flightMapPosition
+                property real _leftToolWidth:       toolStrip.x + toolStrip.width
+                property real _rightToolWidth:      rightPanel.width + rightPanel.anchors.rightMargin
+                property real _nonInteractiveOpacity:  0.5
 
-            QGCMapPalette { id: mapPal; lightColors: editorMap.isSatelliteMap }
+                // Initial map position duplicates Fly view position
+                Component.onCompleted: editorMap.center = QGroundControl.flightMapPosition
 
-            onZoomLevelChanged: {
-                QGroundControl.flightMapZoom = editorMap.zoomLevel
-            }
-            onCenterChanged: {
-                QGroundControl.flightMapPosition = editorMap.center
-            }
+                QGCMapPalette { id: mapPal; lightColors: editorMap.isSatelliteMap }
 
-            onMapClicked: (mouse) => {
-                // Take focus to close any previous editing
-                editorMap.focus = true
-                if (!mainWindow.allowViewSwitch()) {
-                    return
+                onZoomLevelChanged: {
+                    QGroundControl.flightMapZoom = editorMap.zoomLevel
                 }
-                var coordinate = editorMap.toCoordinate(Qt.point(mouse.x, mouse.y), false /* clipToViewPort */)
-                coordinate.latitude = coordinate.latitude.toFixed(_decimalPlaces)
-                coordinate.longitude = coordinate.longitude.toFixed(_decimalPlaces)
-                coordinate.altitude = coordinate.altitude.toFixed(_decimalPlaces)
-                if(_utmspEnabled){
-                    QGroundControl.utmspManager.utmspVehicle.updateLastCoordinates(coordinate.latitude, coordinate.longitude)
+                onCenterChanged: {
+                    QGroundControl.flightMapPosition = editorMap.center
                 }
 
-                switch (_editingLayer) {
-                case _layerMission:
-                    if (addWaypointRallyPointAction.checked) {
-                        insertSimpleItemAfterCurrent(coordinate)
-                    } else if (_addROIOnClick) {
-                        insertROIAfterCurrent(coordinate)
-                        _addROIOnClick = false
+                onMapClicked: (mouse) => {
+                    // Take focus to close any previous editing
+                    editorMap.focus = true
+                    if (!mainWindow.allowViewSwitch()) {
+                        return
+                    }
+                    var coordinate = editorMap.toCoordinate(Qt.point(mouse.x, mouse.y), false /* clipToViewPort */)
+                    coordinate.latitude = coordinate.latitude.toFixed(_decimalPlaces)
+                    coordinate.longitude = coordinate.longitude.toFixed(_decimalPlaces)
+                    coordinate.altitude = coordinate.altitude.toFixed(_decimalPlaces)
+                    if(_utmspEnabled){
+                        QGroundControl.utmspManager.utmspVehicle.updateLastCoordinates(coordinate.latitude, coordinate.longitude)
                     }
 
-                    break
-                case _layerRallyPoints:
-                    if (_rallyPointController.supported && addWaypointRallyPointAction.checked) {
-                        _rallyPointController.addPoint(coordinate)
+                    switch (_editingLayer) {
+                    case _layerMission:
+                        if (addWaypointRallyPointAction.checked) {
+                            insertSimpleItemAfterCurrent(coordinate)
+                        } else if (_addROIOnClick) {
+                            insertROIAfterCurrent(coordinate)
+                            _addROIOnClick = false
+                        }
+
+                        break
+                    case _layerRallyPoints:
+                        if (_rallyPointController.supported && addWaypointRallyPointAction.checked) {
+                            _rallyPointController.addPoint(coordinate)
+                        }
+                        break
+
+                    case _layerUTMSP:
+                        if (addWaypointRallyPointAction.checked) {
+                            insertSimpleItemAfterCurrent(coordinate)
+                        } else if (_addROIOnClick) {
+                            insertROIAfterCurrent(coordinate)
+                            _addROIOnClick = false
+                        }
+                        break
                     }
-                    break
+                }
 
-                case _layerUTMSP:
-                    if (addWaypointRallyPointAction.checked) {
-                        insertSimpleItemAfterCurrent(coordinate)
-                    } else if (_addROIOnClick) {
-                        insertROIAfterCurrent(coordinate)
-                        _addROIOnClick = false
+                // Add the mission item visuals to the map
+                Repeater {
+                    model: _missionController.visualItems
+                    delegate: MissionItemMapVisual {
+                        map:         editorMap
+                        opacity:     _editingLayer == _layerMission || _editingLayer == _layerUTMSP ? 1 : editorMap._nonInteractiveOpacity
+                        interactive: _editingLayer == _layerMission || _editingLayer == _layerUTMSP
+                        vehicle:     _planMasterController.controllerVehicle
+                        onClicked:   (sequenceNumber) => { _missionController.setCurrentPlanViewSeqNum(sequenceNumber, false) }
                     }
-                    break
                 }
-            }
 
-            // Add the mission item visuals to the map
-            Repeater {
-                model: _missionController.visualItems
-                delegate: MissionItemMapVisual {
-                    map:         editorMap
-                    opacity:     _editingLayer == _layerMission || _editingLayer == _layerUTMSP ? 1 : editorMap._nonInteractiveOpacity
-                    interactive: _editingLayer == _layerMission || _editingLayer == _layerUTMSP
-                    vehicle:     _planMasterController.controllerVehicle
-                    onClicked:   (sequenceNumber) => { _missionController.setCurrentPlanViewSeqNum(sequenceNumber, false) }
+                // Add lines between waypoints
+                MissionLineView {
+                    showSpecialVisual:  _missionController.isROIBeginCurrentItem
+                    model:              _missionController.simpleFlightPathSegments
+                    opacity:            _editingLayer == _layerMission ||  _editingLayer == _layerUTMSP  ? 1 : editorMap._nonInteractiveOpacity
                 }
-            }
 
-            // Add lines between waypoints
-            MissionLineView {
-                showSpecialVisual:  _missionController.isROIBeginCurrentItem
-                model:              _missionController.simpleFlightPathSegments
-                opacity:            _editingLayer == _layerMission ||  _editingLayer == _layerUTMSP  ? 1 : editorMap._nonInteractiveOpacity
-            }
+                // Direction arrows in waypoint lines
+                MapItemView {
+                    model: _editingLayer == _layerMission ||_editingLayer == _layerUTMSP ? _missionController.directionArrows : undefined
 
-            // Direction arrows in waypoint lines
-            MapItemView {
-                model: _editingLayer == _layerMission ||_editingLayer == _layerUTMSP ? _missionController.directionArrows : undefined
+                    delegate: MapLineArrow {
+                        fromCoord:      object ? object.coordinate1 : undefined
+                        toCoord:        object ? object.coordinate2 : undefined
+                        arrowPosition:  3
+                        z:              QGroundControl.zOrderWaypointLines + 1
+                    }
+                }
 
-                delegate: MapLineArrow {
-                    fromCoord:      object ? object.coordinate1 : undefined
-                    toCoord:        object ? object.coordinate2 : undefined
-                    arrowPosition:  3
+                // Incomplete segment lines
+                MapItemView {
+                    model: _missionController.incompleteComplexItemLines
+
+                    delegate: MapPolyline {
+                        path:       [ object.coordinate1, object.coordinate2 ]
+                        line.width: 1
+                        line.color: "red"
+                        z:          QGroundControl.zOrderWaypointLines
+                        opacity:    _editingLayer == _layerMission ? 1 : editorMap._nonInteractiveOpacity
+                    }
+                }
+
+                // UI for splitting the current segment
+                MapQuickItem {
+                    id:             splitSegmentItem
+                    anchorPoint.x:  sourceItem.width / 2
+                    anchorPoint.y:  sourceItem.height / 2
                     z:              QGroundControl.zOrderWaypointLines + 1
-                }
-            }
+                    visible:        _editingLayer == _layerMission ||  _editingLayer == _layerUTMSP
 
-            // Incomplete segment lines
-            MapItemView {
-                model: _missionController.incompleteComplexItemLines
+                    sourceItem: SplitIndicator {
+                        onClicked:  _missionController.insertSimpleMissionItem(splitSegmentItem.coordinate,
+                                                                               _missionController.currentPlanViewVIIndex,
+                                                                               true /* makeCurrentItem */)
+                    }
 
-                delegate: MapPolyline {
-                    path:       [ object.coordinate1, object.coordinate2 ]
-                    line.width: 1
-                    line.color: "red"
-                    z:          QGroundControl.zOrderWaypointLines
-                    opacity:    _editingLayer == _layerMission ? 1 : editorMap._nonInteractiveOpacity
-                }
-            }
+                    function _updateSplitCoord() {
+                        if (_missionController.splitSegment) {
+                            var distance = _missionController.splitSegment.coordinate1.distanceTo(_missionController.splitSegment.coordinate2)
+                            var azimuth = _missionController.splitSegment.coordinate1.azimuthTo(_missionController.splitSegment.coordinate2)
+                            splitSegmentItem.coordinate = _missionController.splitSegment.coordinate1.atDistanceAndAzimuth(distance / 2, azimuth)
+                        } else {
+                            coordinate = QtPositioning.coordinate()
+                        }
+                    }
 
-            // UI for splitting the current segment
-            MapQuickItem {
-                id:             splitSegmentItem
-                anchorPoint.x:  sourceItem.width / 2
-                anchorPoint.y:  sourceItem.height / 2
-                z:              QGroundControl.zOrderWaypointLines + 1
-                visible:        _editingLayer == _layerMission ||  _editingLayer == _layerUTMSP
+                    Connections {
+                        target:                 _missionController
+                        function onSplitSegmentChanged()  { splitSegmentItem._updateSplitCoord() }
+                    }
 
-                sourceItem: SplitIndicator {
-                    onClicked:  _missionController.insertSimpleMissionItem(splitSegmentItem.coordinate,
-                                                                           _missionController.currentPlanViewVIIndex,
-                                                                           true /* makeCurrentItem */)
-                }
-
-                function _updateSplitCoord() {
-                    if (_missionController.splitSegment) {
-                        var distance = _missionController.splitSegment.coordinate1.distanceTo(_missionController.splitSegment.coordinate2)
-                        var azimuth = _missionController.splitSegment.coordinate1.azimuthTo(_missionController.splitSegment.coordinate2)
-                        splitSegmentItem.coordinate = _missionController.splitSegment.coordinate1.atDistanceAndAzimuth(distance / 2, azimuth)
-                    } else {
-                        coordinate = QtPositioning.coordinate()
+                    Connections {
+                        target:                 _missionController.splitSegment
+                        function onCoordinate1Changed()   { splitSegmentItem._updateSplitCoord() }
+                        function onCoordinate2Changed()   { splitSegmentItem._updateSplitCoord() }
                     }
                 }
 
-                Connections {
-                    target:                 _missionController
-                    function onSplitSegmentChanged()  { splitSegmentItem._updateSplitCoord() }
+                // Add the vehicles to the map
+                MapItemView {
+                    model: QGroundControl.multiVehicleManager.vehicles
+                    delegate: VehicleMapItem {
+                        vehicle:        object
+                        coordinate:     object.coordinate
+                        map:            editorMap
+                        size:           ScreenTools.defaultFontPixelHeight * 3
+                        z:              QGroundControl.zOrderMapItems - 1
+                    }
+                }
+
+                GeoFenceMapVisuals {
+                    map:                    editorMap
+                    myGeoFenceController:   _geoFenceController
+                    interactive:            _editingLayer == _layerGeoFence
+                    homePosition:           _missionController.plannedHomePosition
+                    planView:               true
+                    opacity:                _editingLayer != _layerGeoFence ? editorMap._nonInteractiveOpacity : 1
+                }
+
+                RallyPointMapVisuals {
+                    map:                    editorMap
+                    myRallyPointController: _rallyPointController
+                    interactive:            _editingLayer == _layerRallyPoints
+                    planView:               true
+                    opacity:                _editingLayer != _layerRallyPoints ? editorMap._nonInteractiveOpacity : 1
+                }
+
+                UTMSPMapVisuals {
+                    id: utmspvisual
+                    enabled:                _utmspEnabled
+                    map:                    editorMap
+                    currentMissionItems:    _visualItems
+                    myGeoFenceController:   _geoFenceController
+                    interactive:            _editingLayer == _layerUTMSP
+                    homePosition:           _missionController.plannedHomePosition
+                    planView:               true
+                    opacity:                _editingLayer != _layerUTMSP ? editorMap._nonInteractiveOpacity : 1
+                    resetCheck:             _resetGeofencePolygon
                 }
 
                 Connections {
-                    target:                 _missionController.splitSegment
-                    function onCoordinate1Changed()   { splitSegmentItem._updateSplitCoord() }
-                    function onCoordinate2Changed()   { splitSegmentItem._updateSplitCoord() }
+                    target: utmspEditor
+                    function onResetGeofencePolygonTriggered() {
+                        resetTimer.start()
+                    }
+                }
+                Timer {
+                    id: resetTimer
+                    interval: 2500
+                    running: false
+                    repeat: false
+                    onTriggered: {
+                        _resetGeofencePolygon = true
+                    }
                 }
             }
-
-            // Add the vehicles to the map
-            MapItemView {
-                model: QGroundControl.multiVehicleManager.vehicles
-                delegate: VehicleMapItem {
-                    vehicle:        object
-                    coordinate:     object.coordinate
-                    map:            editorMap
-                    size:           ScreenTools.defaultFontPixelHeight * 3
-                    z:              QGroundControl.zOrderMapItems - 1
-                }
-            }
-
-            GeoFenceMapVisuals {
-                map:                    editorMap
-                myGeoFenceController:   _geoFenceController
-                interactive:            _editingLayer == _layerGeoFence
-                homePosition:           _missionController.plannedHomePosition
-                planView:               true
-                opacity:                _editingLayer != _layerGeoFence ? editorMap._nonInteractiveOpacity : 1
-            }
-
-            RallyPointMapVisuals {
-                map:                    editorMap
-                myRallyPointController: _rallyPointController
-                interactive:            _editingLayer == _layerRallyPoints
-                planView:               true
-                opacity:                _editingLayer != _layerRallyPoints ? editorMap._nonInteractiveOpacity : 1
-            }
-
-            UTMSPMapVisuals {
-                id: utmspvisual
-                enabled:                _utmspEnabled
-                map:                    editorMap
-                currentMissionItems:    _visualItems
-                myGeoFenceController:   _geoFenceController
-                interactive:            _editingLayer == _layerUTMSP
-                homePosition:           _missionController.plannedHomePosition
-                planView:               true
-                opacity:                _editingLayer != _layerUTMSP ? editorMap._nonInteractiveOpacity : 1
-                resetCheck:             _resetGeofencePolygon
-            }
-
-            Connections {
-                target: utmspEditor
-                function onResetGeofencePolygonTriggered() {
-                    resetTimer.start()
-                }
-            }
-            Timer {
-                id: resetTimer
-                interval: 2500
-                running: false
-                repeat: false
-                onTriggered: {
-                    _resetGeofencePolygon = true
-                }
-            }
-        }
+        } // mapCard
 
         //-----------------------------------------------------------
-        // Left tool strip
+        // Left tool strip (opens below the top-left hamburger)
         ToolStrip {
             id:                 toolStrip
-            anchors.margins:    _toolsMargin
-            anchors.left:       parent.left
-            anchors.top:        parent.top
-            z:                  QGroundControl.zOrderWidgets
+            anchors.left:       panel.left
+            anchors.top:        panel.top
+            anchors.leftMargin: Math.round(16 * _u)
+            anchors.topMargin:  exitPlanButton.y + exitPlanButton.height + Math.round(16 * _u)
+            z:                  QGroundControl.zOrderWidgets + 5
+            radius:             14   // rounded menu container
             maxHeight:          parent.height - toolStrip.y
 
             readonly property int fileButtonIndex:      0
@@ -591,6 +664,7 @@ Item {
                             toolStrip.allAddClickBoolsOff()
                             insertTakeoffItemAfterCurrent()
                             _triggerSubmit = true
+                            rightPanel.visible = true
                         }
                     },
                     ToolStripAction {
@@ -600,6 +674,7 @@ Item {
                         enabled:            toolStrip._isRallyLayer ? true : _missionController.flyThroughCommandsAllowed
                         visible:            toolStrip._isRallyLayer || toolStrip._isMissionLayer || toolStrip._isUtmspLayer
                         checkable:          true
+                        onCheckedChanged:   { if (checked) rightPanel.visible = true }
                     },
                     ToolStripAction {
                         text:               _missionController.isROIActive ? qsTr("Cancel ROI") : qsTr("ROI")
@@ -613,6 +688,7 @@ Item {
                                 toolStrip.allAddClickBoolsOff()
                                 insertCancelROIAfterCurrent()
                             }
+                            rightPanel.visible = true
                         }
                         property bool myAddROIOnClick: _addROIOnClick
                         onMyAddROIOnClickChanged: checked = _addROIOnClick
@@ -628,6 +704,7 @@ Item {
                             if (_singleComplexItem) {
                                 insertComplexItemAfterCurrent(_missionController.complexMissionItemNames[0])
                             }
+                            rightPanel.visible = true
                         }
                     },
                     ToolStripAction {
@@ -642,6 +719,7 @@ Item {
                         onTriggered: {
                             toolStrip.allAddClickBoolsOff()
                             insertLandItemAfterCurrent()
+                            rightPanel.visible = true
                         }
                     },
                     ToolStripAction {
@@ -650,6 +728,9 @@ Item {
                         enabled:            true
                         visible:            true
                         dropPanelComponent: centerMapDropPanel
+                        onTriggered: {
+                            rightPanel.visible = true
+                        }
                     }
                 ]
             }
@@ -668,7 +749,23 @@ Item {
         // Right pane for mission editing controls
         Rectangle {
             id:                 rightPanel
-            height:             parent.height
+            // height follows the cards, capped at 70% of the window height (no empty space below)
+            readonly property real _gap:            Math.round(ScreenTools.defaultFontPixelHeight * 0.25)
+            readonly property real _panelMargins:   28
+            readonly property real _neededHeight: {
+                if (_editingLayer === _layerGeoFence) {
+                    return rightControls.height + _gap + geoFenceEditor.contentHeight
+                } else if (_editingLayer === _layerRallyPoints) {
+                    return rightControls.height + _gap
+                            + (rallyPointHeader.visible ? rallyPointHeader.height + _gap : 0)
+                            + (rallyPointEditor.visible ? rallyPointEditor.height : 0)
+                } else if (_editingLayer === _layerUTMSP) {
+                    return ScreenTools.defaultFontPixelHeight * 24 - _panelMargins
+                }
+                return rightControls.height + _gap * 2 + missionItemEditorListView.contentHeight
+            }
+            height:             Math.min(Math.round(panel.height * 0.70), Math.max(Math.round(ScreenTools.defaultFontPixelHeight * 6), _panelMargins + _neededHeight))
+            visible:            false   // hidden by default; appears when a menu option is clicked
             width:{
                  if(_utmspEnabled){
                      _rightPanelWidth + ScreenTools.defaultFontPixelWidth * 21.667
@@ -677,17 +774,27 @@ Item {
                      _rightPanelWidth
                  }
              }
-            color:              qgcPal.window
-            opacity:            layerTabBar.visible ? 0.2 : 0
-            anchors.bottom:     parent.bottom
+            color:              _cCard
+            radius:             14
+            border.width:       1
+            border.color:       _cBorder
+            opacity:            visible ? 1.0 : 0.0
+            clip:               true
+            Behavior on opacity { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
+            anchors.top:        panel.top
+            anchors.topMargin:  Math.round(ScreenTools.defaultFontPixelWidth * 1.5)
             anchors.right:      parent.right
-            anchors.rightMargin: _toolsMargin
+            anchors.rightMargin: Math.round(ScreenTools.defaultFontPixelWidth * 1.5)
         }
         //-------------------------------------------------------
         // Right Panel Controls
         Item {
             anchors.fill:           rightPanel
-            anchors.topMargin:      _toolsMargin
+            anchors.margins:        14
+            clip:                   true   // inset content so the rounded panel corners show (card style)
+            visible:                rightPanel.visible   // only show controls when the panel is open
+            opacity:                rightPanel.visible ? 1.0 : 0.0
+            Behavior on opacity { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
             DeadMouseArea {
                 anchors.fill:   parent
             }
@@ -778,6 +885,7 @@ Item {
             }
             // GeoFence Editor
             GeoFenceEditor {
+                id:                     geoFenceEditor
                 anchors.top:            rightControls.bottom
                 anchors.topMargin:      ScreenTools.defaultFontPixelHeight * 0.25
                 anchors.bottom:         parent.bottom
@@ -838,14 +946,17 @@ Item {
             text:                       qsTr("Powered by %1").arg(_licenseString)
         }
 
+        // Footer graph (bottom-left), stats card at footer right
         TerrainStatus {
             id:                 terrainStatus
             anchors.margins:    _toolsMargin
-            anchors.leftMargin: 0
-            anchors.left:       mapScale.left
-            anchors.right:      rightPanel.left
+            anchors.leftMargin: Math.round(16 * _u)
+            anchors.bottomMargin: Math.round(16 * _u)
+            anchors.left:       parent.left
             anchors.bottom:     parent.bottom
-            height:             ScreenTools.defaultFontPixelHeight * 7
+            width:              Math.max(200, footerTopContent.x - Math.round(16 * _u) - Math.round(10 * _u))
+            height:             footerTopContent.height
+            radius:             12
             missionController:  _missionController
             visible:            _internalVisible && _editingLayer === _layerMission && QGroundControl.corePlugin.options.showMissionStatus
 
@@ -859,6 +970,215 @@ Item {
             }
         }
 
+        // Footer stats card: Total Mission (3 tiles) + Selected Waypoint (5 tiles)
+        Rectangle {
+            id:                 footerTopContent
+            anchors.right:      parent.right
+            anchors.bottom:     parent.bottom
+            anchors.rightMargin:  Math.round(16 * _u)
+            anchors.bottomMargin: Math.round(16 * _u)
+            width:              Math.min(parent.width * 0.46, Math.round(640 * _u))
+            height:             footerColumn.height + (footerTopContent._padV * 2)   // follows content, matches elevation card height
+            radius:             12
+            color:              _cCard
+            border.width:       1
+            border.color:       _cBorder
+            visible:            _editingLayer === _layerMission && terrainStatus.visible
+            clip:               true
+
+            readonly property real   _padH:     Math.round(12 * _u)
+            readonly property real   _padV:     Math.round(12 * _u)
+            readonly property real   _gap:      Math.round(8 * _u)
+            readonly property real   _tilePadTop: Math.round(6 * _u)
+            readonly property real   _tileH:    Math.round(42 * _u)
+            readonly property real   _labelPx:  Math.max(9,  Math.round(10 * _u))
+            readonly property real   _valPx:    Math.max(12, Math.round(14 * _u))
+            readonly property real   _titlePx:  Math.max(11, Math.round(12 * _u))
+            readonly property real   _innerW:   Math.max(0, width - 2 * _padH)
+            readonly property real   _tileW3:   Math.max(40, (_innerW - 2 * _gap) / 3)
+            readonly property real   _tileW5:   Math.max(28, (_innerW - 4 * _gap) / 5)
+            readonly property var    _item:     _missionController ? _missionController.currentPlanViewItem : null
+            readonly property bool   _valid:    _item !== null && _item !== undefined
+            readonly property string _hUnit:    QGroundControl.unitsConversion.appSettingsHorizontalDistanceUnitsString
+            readonly property string _vUnit:    QGroundControl.unitsConversion.appSettingsVerticalDistanceUnitsString
+
+            function _h(v) {
+                return isNaN(v) ? "-.-" : QGroundControl.unitsConversion.metersToAppSettingsHorizontalDistanceUnits(v).toFixed(1) + " " + _hUnit
+            }
+            function _v(v) {
+                return isNaN(v) ? "-.-" : QGroundControl.unitsConversion.metersToAppSettingsVerticalDistanceUnits(v).toFixed(1) + " " + _vUnit
+            }
+            function _grad() {
+                var it = _item
+                if (!_valid || !it || !(it.distance > 0)) return "-.-"
+                var g = Math.atan(it.altDifference / it.distance) * (180.0 / Math.PI)
+                return isNaN(g) ? "-.-" : g.toFixed(0) + qsTr(" deg")
+            }
+
+            Column {
+                id:                 footerColumn
+                anchors.left:       parent.left
+                anchors.right:      parent.right
+                anchors.top:        parent.top
+                anchors.leftMargin: footerTopContent._padH
+                anchors.rightMargin: footerTopContent._padH
+                anchors.topMargin:  footerTopContent._padV
+                spacing:            footerTopContent._gap
+
+                QGCLabel {
+                    text:           qsTr("Total Mission")
+                    color:          _cText
+                    font.pixelSize: footerTopContent._titlePx
+                    font.weight:    Font.DemiBold
+                }
+
+                // ---- Total Mission: DISTANCE | MAX TELEM DIST | TIME ----
+                Row {
+                    spacing: footerTopContent._gap
+                    height:  footerTopContent._tileH
+
+                    Rectangle {
+                        width:  footerTopContent._tileW3
+                        height: parent.height
+                        radius: 8
+                        color:  _cPanel
+                        Column {
+                            anchors.left:       parent.left
+                            anchors.leftMargin: Math.round(10 * _u)
+                            anchors.top:        parent.top
+                            anchors.topMargin:  footerTopContent._tilePadTop
+                            spacing:            1
+                            QGCLabel { text: qsTr("DISTANCE"); color: _cMuted; font.pixelSize: footerTopContent._labelPx; font.weight: Font.DemiBold; font.letterSpacing: 0.5 }
+                            QGCLabel { text: footerTopContent._h(_missionController.missionPlannedDistance); color: _cText; font.pixelSize: footerTopContent._valPx; font.weight: Font.Bold }
+                        }
+                    }
+                    Rectangle {
+                        width:  footerTopContent._tileW3
+                        height: parent.height
+                        radius: 8
+                        color:  _cPanel
+                        Column {
+                            anchors.left:       parent.left
+                            anchors.leftMargin: Math.round(10 * _u)
+                            anchors.top:        parent.top
+                            anchors.topMargin:  footerTopContent._tilePadTop
+                            spacing:            1
+                            QGCLabel { text: qsTr("MAX TELEM DIST"); color: _cMuted; font.pixelSize: footerTopContent._labelPx; font.weight: Font.DemiBold; font.letterSpacing: 0.5 }
+                            QGCLabel { text: footerTopContent._h(_missionController.missionMaxTelemetry); color: _cText; font.pixelSize: footerTopContent._valPx; font.weight: Font.Bold }
+                        }
+                    }
+                    Rectangle {
+                        width:  footerTopContent._tileW3
+                        height: parent.height
+                        radius: 8
+                        color:  _cPanel
+                        Column {
+                            anchors.left:       parent.left
+                            anchors.leftMargin: Math.round(10 * _u)
+                            anchors.top:        parent.top
+                            anchors.topMargin:  footerTopContent._tilePadTop
+                            spacing:            1
+                            QGCLabel { text: qsTr("TIME"); color: _cMuted; font.pixelSize: footerTopContent._labelPx; font.weight: Font.DemiBold; font.letterSpacing: 0.5 }
+                            QGCLabel {
+                                text:           _missionController.missionTime ? Qt.formatTime(new Date(2021, 0, 0, 0, 0, Number(_missionController.missionTime)), 'hh:mm:ss') : "00:00:00"
+                                color:          _cText
+                                font.pixelSize: footerTopContent._valPx
+                                font.weight:    Font.Bold
+                            }
+                        }
+                    }
+                }
+
+                QGCLabel {
+                    text:           qsTr("Selected Waypoint")
+                    color:          _cText
+                    font.pixelSize: footerTopContent._titlePx
+                    font.weight:    Font.DemiBold
+                }
+
+                // ---- Selected Waypoint: ALT DIFF | AZIMUTH | DIST PREV | GRADIENT | HEADING ----
+                Row {
+                    spacing: footerTopContent._gap
+                    height:  footerTopContent._tileH
+
+                    Rectangle {
+                        width:  footerTopContent._tileW5
+                        height: parent.height
+                        radius: 8
+                        color:  _cPanel
+                        Column {
+                            anchors.left:       parent.left
+                            anchors.leftMargin: Math.round(8 * _u)
+                            anchors.top:        parent.top
+                            anchors.topMargin:  footerTopContent._tilePadTop
+                            spacing:            1
+                            QGCLabel { text: qsTr("ALT DIFF"); color: _cMuted; font.pixelSize: footerTopContent._labelPx; font.weight: Font.DemiBold; font.letterSpacing: 0.5 }
+                            QGCLabel { text: footerTopContent._valid ? footerTopContent._v(footerTopContent._item.altDifference) : "-.-"; color: _cText; font.pixelSize: footerTopContent._valPx; font.weight: Font.Bold }
+                        }
+                    }
+                    Rectangle {
+                        width:  footerTopContent._tileW5
+                        height: parent.height
+                        radius: 8
+                        color:  _cPanel
+                        Column {
+                            anchors.left:       parent.left
+                            anchors.leftMargin: Math.round(8 * _u)
+                            anchors.top:        parent.top
+                            anchors.topMargin:  footerTopContent._tilePadTop
+                            spacing:            1
+                            QGCLabel { text: qsTr("AZIMUTH"); color: _cMuted; font.pixelSize: footerTopContent._labelPx; font.weight: Font.DemiBold; font.letterSpacing: 0.5 }
+                            QGCLabel { text: footerTopContent._valid && !isNaN(footerTopContent._item.azimuth) ? (Math.round(footerTopContent._item.azimuth) % 360) : "-.-"; color: _cText; font.pixelSize: footerTopContent._valPx; font.weight: Font.Bold }
+                        }
+                    }
+                    Rectangle {
+                        width:  footerTopContent._tileW5
+                        height: parent.height
+                        radius: 8
+                        color:  _cPanel
+                        Column {
+                            anchors.left:       parent.left
+                            anchors.leftMargin: Math.round(8 * _u)
+                            anchors.top:        parent.top
+                            anchors.topMargin:  footerTopContent._tilePadTop
+                            spacing:            1
+                            QGCLabel { text: qsTr("DIST PREV"); color: _cMuted; font.pixelSize: footerTopContent._labelPx; font.weight: Font.DemiBold; font.letterSpacing: 0.5 }
+                            QGCLabel { text: footerTopContent._valid ? footerTopContent._h(footerTopContent._item.distance) : "-.-"; color: _cText; font.pixelSize: footerTopContent._valPx; font.weight: Font.Bold }
+                        }
+                    }
+                    Rectangle {
+                        width:  footerTopContent._tileW5
+                        height: parent.height
+                        radius: 8
+                        color:  _cPanel
+                        Column {
+                            anchors.left:       parent.left
+                            anchors.leftMargin: Math.round(8 * _u)
+                            anchors.top:        parent.top
+                            anchors.topMargin:  footerTopContent._tilePadTop
+                            spacing:            1
+                            QGCLabel { text: qsTr("GRADIENT"); color: _cMuted; font.pixelSize: footerTopContent._labelPx; font.weight: Font.DemiBold; font.letterSpacing: 0.5 }
+                            QGCLabel { text: footerTopContent._grad(); color: _cMuted; font.pixelSize: footerTopContent._valPx; font.weight: Font.Bold }
+                        }
+                    }
+                    Rectangle {
+                        width:  footerTopContent._tileW5
+                        height: parent.height
+                        radius: 8
+                        color:  _cPanel
+                        Column {
+                            anchors.left:       parent.left
+                            anchors.leftMargin: Math.round(8 * _u)
+                            anchors.top:        parent.top
+                            anchors.topMargin:  footerTopContent._tilePadTop
+                            spacing:            1
+                            QGCLabel { text: qsTr("HEADING"); color: _cMuted; font.pixelSize: footerTopContent._labelPx; font.weight: Font.DemiBold; font.letterSpacing: 0.5 }
+                            QGCLabel { text: footerTopContent._valid && !isNaN(footerTopContent._item.missionVehicleYaw) ? (Math.round(footerTopContent._item.missionVehicleYaw) % 360) : "-.-"; color: _cMuted; font.pixelSize: footerTopContent._valPx; font.weight: Font.Bold }
+                        }
+                    }
+                }
+            }
+        }
         MapScale {
             id:                     mapScale
             anchors.margins:        _toolsMargin
@@ -866,6 +1186,7 @@ Item {
             anchors.left:           toolStrip.y + toolStrip.height + _toolsMargin > mapScale.y ? toolStrip.right: parent.left
             mapControl:             editorMap
             buttonsOnLeft:          true
+            planStyle:              true
             terrainButtonVisible:   _editingLayer === _layerMission
             terrainButtonChecked:   terrainStatus.visible
             onTerrainButtonClicked: terrainStatus.toggleVisible()
@@ -930,14 +1251,20 @@ Item {
         ColumnLayout {
             spacing:    ScreenTools.defaultFontPixelWidth * 0.5
 
-            QGCLabel { text: qsTr("Create complex pattern:") }
+            QGCLabel {
+                text:                qsTr("Create complex pattern:")
+                font.bold:           true
+                Layout.bottomMargin: Math.round(ScreenTools.defaultFontPixelHeight * 0.2)
+            }
 
             Repeater {
                 model: _missionController.complexMissionItemNames
 
                 QGCButton {
-                    text:               modelData
-                    Layout.fillWidth:   true
+                    settingsStyleOverride: true
+                    showBorder:           false
+                    text:                   modelData
+                    Layout.fillWidth:       true
 
                     onClicked: {
                         insertComplexItemAfterCurrent(modelData)
@@ -964,64 +1291,96 @@ Item {
 
         ColumnLayout {
             id:         columnHolder
-            spacing:    _margin
+            width:      Math.round(328 * _u)
+            spacing:    Math.round(4 * _u)
 
             property string _overwriteText: qsTr("Plan overwrite")
 
-            QGCLabel {
-                id:                 unsavedChangedLabel
+            // small rounded amber notice at the top of the panel
+            Rectangle {
                 Layout.fillWidth:   true
-                wrapMode:           Text.WordWrap
-                text:               globals.activeVehicle ?
-                                        qsTr("You have unsaved changes. You should upload to your vehicle, or save to a file.") :
-                                        qsTr("You have unsaved changes.")
                 visible:            _planMasterController.dirty
+                height:             unsavedChangedLabel.implicitHeight + Math.round(16 * _u)
+                radius:             Math.round(8 * _u)
+                color:              _light ? "#FEF3C7" : "#3A2F15"
+                border.width:       1
+                border.color:       _light ? "#F5D98B" : "#6B5518"
+
+                QGCLabel {
+                    id:                 unsavedChangedLabel
+                    anchors.left:       parent.left
+                    anchors.right:      parent.right
+                    anchors.top:        parent.top
+                    anchors.leftMargin: Math.round(10 * _u)
+                    anchors.rightMargin: Math.round(10 * _u)
+                    anchors.topMargin:  Math.round(8 * _u)
+                    wrapMode:           Text.WordWrap
+                    font.pixelSize:     Math.max(11, Math.round(12 * _u))
+                    color:              _light ? "#8A5A00" : "#F7B24A"
+                    text:               globals.activeVehicle ?
+                                            qsTr("You have unsaved changes. You should upload to your vehicle, or save to a file.") :
+                                            qsTr("You have unsaved changes.")
+                }
             }
 
             SectionHeader {
                 id:                 createSection
                 Layout.fillWidth:   true
-                text:               qsTr("Create Plan")
-                showSpacer:         false
+                text:               qsTr("New Plan")
             }
 
             GridLayout {
-                columns:            2
-                columnSpacing:      _margin
-                rowSpacing:         _margin
+                columns:            4
+                columnSpacing:      Math.round(8 * _u)
+                rowSpacing:         Math.round(6 * _u)
                 Layout.fillWidth:   true
                 visible:            createSection.checked
 
                 Repeater {
                     model: _planMasterController.planCreators
 
-                    Rectangle {
+                    Item {
                         id:     button
-                        width:  ScreenTools.defaultFontPixelHeight * 7
+                        Layout.fillWidth:     true
+                        Layout.preferredWidth: 1
                         height: planCreatorNameLabel.y + planCreatorNameLabel.height
-                        color:  button.pressed || button.highlighted ? qgcPal.buttonHighlight : qgcPal.button
 
                         property bool highlighted: mouseArea.containsMouse
                         property bool pressed:     mouseArea.pressed
 
-                        Image {
-                            id:                 planCreatorImage
-                            anchors.left:       parent.left
-                            anchors.right:      parent.right
-                            source:             object.imageResource
-                            sourceSize.width:   width
-                            fillMode:           Image.PreserveAspectFit
-                            mipmap:             true
+                        Rectangle {
+                            id:             planCreatorThumb
+                            anchors.left:   parent.left
+                            anchors.right:  parent.right
+                            height:         Math.max(36, Math.round(56 * _u))
+                            radius:         8
+                            clip:           true
+                            color:          _cPanel
+
+                            Image {
+                                id:                 planCreatorImage
+                                anchors.fill:       parent
+                                source:             object.imageResource
+                                sourceSize.width:   width
+                                sourceSize.height:  height
+                                fillMode:           Image.PreserveAspectCrop
+                                mipmap:             true
+                            }
                         }
 
                         QGCLabel {
                             id:                     planCreatorNameLabel
-                            anchors.top:            planCreatorImage.bottom
+                            anchors.top:            planCreatorThumb.bottom
+                            anchors.topMargin:      Math.round(5 * _u)
                             anchors.left:           parent.left
                             anchors.right:          parent.right
                             horizontalAlignment:    Text.AlignHCenter
                             text:                   object.name
-                            color:                  button.pressed || button.highlighted ? qgcPal.buttonHighlightText : qgcPal.buttonText
+                            color:                  button.pressed || button.highlighted ? _cAccent : _cText
+                            font.pixelSize:         Math.max(11, Math.round(12 * _u))
+                            wrapMode:               Text.WordWrap
+                            maximumLineCount:       2
+                            elide:                  Text.ElideRight
                         }
 
                         QGCMouseArea {
@@ -1050,18 +1409,18 @@ Item {
             SectionHeader {
                 id:                 storageSection
                 Layout.fillWidth:   true
-                text:               qsTr("Storage")
+                text:               qsTr("File")
             }
 
-            GridLayout {
-                columns:            3
-                rowSpacing:         _margin
-                columnSpacing:      ScreenTools.defaultFontPixelWidth
+            ColumnLayout {
                 visible:            storageSection.checked
+                spacing:            0
+                Layout.fillWidth:   true
 
-                QGCButton {
-                    text:               qsTr("Open...")
+                PanelRowButton {
                     Layout.fillWidth:   true
+                    text:               qsTr("Open...")
+                    iconSource:         "qrc:/InstrumentValueIcons/folder-outline.svg"
                     enabled:            !_planMasterController.syncInProgress
                     onClicked: {
                         dropPanel.hide()
@@ -1073,9 +1432,10 @@ Item {
                     }
                 }
 
-                QGCButton {
-                    text:               qsTr("Save")
+                PanelRowButton {
                     Layout.fillWidth:   true
+                    text:               qsTr("Save")
+                    iconSource:         "qrc:/InstrumentValueIcons/save-disk.svg"
                     enabled:            !_planMasterController.syncInProgress && _planMasterController.currentPlanFile !== ""
                     onClicked: {
                         dropPanel.hide()
@@ -1087,9 +1447,10 @@ Item {
                     }
                 }
 
-                QGCButton {
-                    text:               qsTr("Save As...")
+                PanelRowButton {
                     Layout.fillWidth:   true
+                    text:               qsTr("Save As...")
+                    iconSource:         "qrc:/InstrumentValueIcons/folder-outline-add.svg"
                     enabled:            !_planMasterController.syncInProgress && _planMasterController.containsItems
                     onClicked: {
                         dropPanel.hide()
@@ -1097,10 +1458,10 @@ Item {
                     }
                 }
 
-                QGCButton {
-                    Layout.columnSpan:  3
+                PanelRowButton {
                     Layout.fillWidth:   true
-                    text:               qsTr("Save Mission Waypoints As KML...")
+                    text:               qsTr("Export as KML...")
+                    iconSource:         "qrc:/InstrumentValueIcons/edit-copy.svg"
                     enabled:            !_planMasterController.syncInProgress && _visualItems.count > 1
                     onClicked: {
                         // First point does not count
@@ -1114,20 +1475,30 @@ Item {
                 }
             }
 
+            Rectangle {
+                Layout.fillWidth:       true
+                Layout.preferredHeight: 1
+                Layout.topMargin:       Math.round(4 * _u)
+                Layout.bottomMargin:    0
+                color:                  _cLine
+                visible:                storageSection.checked && vehicleSection.checked
+            }
+
             SectionHeader {
                 id:                 vehicleSection
                 Layout.fillWidth:   true
                 text:               qsTr("Vehicle")
             }
 
-            RowLayout {
-                Layout.fillWidth:   true
-                spacing:            _margin
+            ColumnLayout {
                 visible:            vehicleSection.checked
+                spacing:            0
+                Layout.fillWidth:   true
 
-                QGCButton {
-                    text:               qsTr("Upload")
+                PanelRowButton {
                     Layout.fillWidth:   true
+                    text:               qsTr("Upload")
+                    iconSource:         "qrc:/InstrumentValueIcons/cloud-upload.svg"
                     enabled:            !_planMasterController.offline && !_planMasterController.syncInProgress && _planMasterController.containsItems
                     visible:            !QGroundControl.corePlugin.options.disableVehicleConnection
                     onClicked: {
@@ -1136,22 +1507,23 @@ Item {
                     }
                 }
 
-                QGCButton {
-                    text:               qsTr("Download")
+                PanelRowButton {
                     Layout.fillWidth:   true
+                    text:               qsTr("Download")
+                    iconSource:         "qrc:/InstrumentValueIcons/inbox-download.svg"
                     enabled:            !_planMasterController.offline && !_planMasterController.syncInProgress
                     visible:            !QGroundControl.corePlugin.options.disableVehicleConnection
-
                     onClicked: {
                         dropPanel.hide()
                         downloadClicked(columnHolder._overwriteText)
                     }
                 }
 
-                QGCButton {
-                    text:               qsTr("Clear")
+                PanelRowButton {
                     Layout.fillWidth:   true
-                    Layout.columnSpan:  2
+                    text:               qsTr("Clear")
+                    iconSource:         "qrc:/InstrumentValueIcons/trash.svg"
+                    destructive:        true
                     enabled:            !_planMasterController.offline && !_planMasterController.syncInProgress
                     visible:            !QGroundControl.corePlugin.options.disableVehicleConnection
                     onClicked: {

@@ -23,6 +23,12 @@ Button {
     autoExclusive:  true
     icon.color:     textColor
 
+    // Same hover transformation as the main page menu: sidebar rows on every
+    // page (App Settings, Vehicle Config, Analyze) scale from the left edge.
+    scale:          control.pressed ? 0.98 : (control.hovered ? 1.025 : 1.0)
+    transformOrigin: Item.Left
+    Behavior on scale { NumberAnimation { duration: 130; easing.type: Easing.OutCubic } }
+
     property color textColor: checked || pressed ? qgcPal.buttonHighlightText : qgcPal.buttonText
 
     QGCPalette {

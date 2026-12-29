@@ -21,8 +21,9 @@ AbstractButton   {
 
     property bool   _showBorder: qgcPal.globalTheme === QGCPalette.Light
 
-    // Application Settings page only (keep in sync with AppSettings.qml)
-    readonly property bool  _settingsStyle: (typeof mainWindow !== "undefined") && mainWindow.settingsPageOpen
+    // Application Settings colours are used for EVERY toggle so the on/off colours
+    // are consistent app-wide (was: only while mainWindow.settingsPageOpen)
+    readonly property bool  _settingsStyle: true
     readonly property bool  _isLight:       qgcPal.globalTheme === QGCPalette.Light
     readonly property color _setOn:         "#30d158"                         // on track (green), both themes
     readonly property color _setOff:        _isLight ? "#E4E4E4" : "#404040"  // off track

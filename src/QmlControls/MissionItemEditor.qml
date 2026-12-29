@@ -16,11 +16,12 @@ import QGroundControl.Palette
 Rectangle {
     id:             _root
     height:         _currentItem ? (editorLoader.y + editorLoader.height + _innerMargin) : (topRowLayout.y + topRowLayout.height + _margin)
-    color:          _currentItem ? qgcPal.missionItemEditor : qgcPal.windowShade
-    radius:         _radius
-    opacity:        _currentItem ? 1.0 : 0.7
-    border.width:   _readyForSave ? 0 : 2
-    border.color:   qgcPal.warningText
+    // design: white card, 1px neutral border; selected = blue border + pale blue fill
+    color:          _currentItem ? (_light ? "#f3f8ff" : "#1f2f40") : qgcPal.window
+    radius:         10
+    opacity:        1.0
+    border.width:   1
+    border.color:   _currentItem ? (_light ? "#1f7aff" : "#4DA3FF") : (_light ? "#e3e4e8" : "#404040")
 
     property var    map                 ///< Map control
     property var    masterController
@@ -33,8 +34,14 @@ Rectangle {
 
     property var    _masterController:          masterController
     property var    _missionController:         _masterController.missionController
+    readonly property bool  _light:             qgcPal.globalTheme === QGCPalette.Light
     property bool   _currentItem:               missionItem.isCurrentItem
-    property color  _outerTextColor:            _currentItem ? qgcPal.primaryButtonText : qgcPal.text
+    property color  _outerTextColor:            _light ? "#1f2328" : "#E6EAF0"
+    readonly property string _badgeText:        missionItem.sequenceNumber === 0 ? "H"
+                                                : missionItem.isTakeoffItem ? "T"
+                                                : missionItem.isLandCommand ? "R"
+                                                : missionItem.isSimpleItem ? String(missionItem.sequenceNumber)
+                                                : missionItem.abbreviation.charAt(0)
     property bool   _noMissionItemsAdded:       ListView.view.model.count === 1
     property real   _sectionSpacer:             ScreenTools.defaultFontPixelWidth / 2  // spacing between section headings
     property bool   _singleComplexItem:         _missionController.complexMissionItemNames.length === 1
@@ -77,6 +84,19 @@ Rectangle {
         }
     }
 
+    // red left accent for items which are not ready to save (design: 3px border-left)
+    Rectangle {
+        visible:                !_root._readyForSave
+        anchors.left:           parent.left
+        anchors.top:            parent.top
+        anchors.bottom:         parent.bottom
+        anchors.topMargin:      1
+        anchors.bottomMargin:   1
+        width:                  3
+        radius:                 1.5
+        color:                  _root._light ? "#d0342c" : "#E1544C"
+    }
+
     Row {
         id:                 topRowLayout
         anchors.margins:    _margin
@@ -84,43 +104,22 @@ Rectangle {
         anchors.top:        parent.top
         spacing:            _margin
 
+        // round badge with the item index (Mission Start / Takeoff show name only)
         Rectangle {
-            id:                     notReadyForSaveIndicator
+            id:                     itemBadge
             anchors.verticalCenter: parent.verticalCenter
-            width:                  _hamburgerSize
+            width:                  Math.round(ScreenTools.defaultFontPixelHeight * 1.35)
             height:                 width
-            border.width:           1
-            border.color:           qgcPal.warningText
-            color:                  "white"
             radius:                 width / 2
-            visible:                !_readyForSave
+            color:                  _root._light ? "#ecedf0" : "#2E3B4B"
+            visible:                missionItem.sequenceNumber !== 0 && !missionItem.isTakeoffItem
 
             QGCLabel {
-                id:                 readyForSaveLabel
                 anchors.centerIn:   parent
-                //: Indicator in Plan view to show mission item is not ready for save/send
-                text:               qsTr("?")
-                color:              qgcPal.warningText
-                font.pointSize:     ScreenTools.smallFontPointSize
-            }
-        }
-
-        QGCColoredImage {
-            id:                     deleteButton
-            anchors.verticalCenter: parent.verticalCenter
-            height:                 _hamburgerSize
-            width:                  height
-            sourceSize.height:      height
-            fillMode:               Image.PreserveAspectFit
-            mipmap:                 true
-            smooth:                 true
-            color:                  qgcPal.text
-            visible:                _currentItem && missionItem.sequenceNumber !== 0
-            source:                 "/res/TrashDelete.svg"
-
-            QGCMouseArea {
-                fillItem:   parent
-                onClicked:  remove()
+                text:               _root._badgeText
+                color:              _root._outerTextColor
+                font.pixelSize:     Math.max(10, Math.round(ScreenTools.defaultFontPixelHeight * 0.6))
+                font.weight:        Font.DemiBold
             }
         }
 
@@ -252,6 +251,16 @@ Rectangle {
                         Layout.fillWidth:       true
                         Layout.preferredHeight: 1
                         color:                  qgcPal.groupBorder
+                    }
+
+                    QGCButton {
+                        Layout.fillWidth:   true
+                        text:               qsTr("Remove item")
+                        visible:            missionItem.sequenceNumber !== 0
+                        onClicked: {
+                            hamburgerMenuDropPanel.close()
+                            remove()
+                        }
                     }
 
                     QGCLabel { 

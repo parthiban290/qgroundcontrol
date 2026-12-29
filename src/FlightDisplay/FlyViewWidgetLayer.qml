@@ -174,7 +174,8 @@ Item {
     FlyViewToolStrip {
         id:                     toolStrip
         anchors.leftMargin:     _toolsMargin + parentToolInsets.leftEdgeCenterInset
-        anchors.topMargin:      _toolsMargin + parentToolInsets.topEdgeLeftInset
+        // custom: the stock strip would sit under the floating burger/status chips
+        anchors.topMargin:      _toolsMargin + parentToolInsets.topEdgeLeftInset + Math.round(ScreenTools.defaultFontPixelWidth * 6) + Math.round(ScreenTools.defaultFontPixelHeight)
         anchors.left:           parent.left
         anchors.top:            parent.top
         z:                      QGroundControl.zOrderWidgets
@@ -205,11 +206,14 @@ Item {
     MapScale {
         id:                 mapScale
         anchors.margins:    _toolsMargin
+        anchors.topMargin:  _toolsMargin + Math.round(ScreenTools.defaultFontPixelWidth * 6)   // custom: clear the floating map chips
         anchors.left:       toolStrip.right
         anchors.top:        parent.top
         mapControl:         _mapControl
         buttonsOnLeft:      true
-        visible:            !ScreenTools.isTinyScreen && QGroundControl.corePlugin.options.flyView.showMapScale && !isViewer3DOpen && mapControl.pipState.state === mapControl.pipState.fullState
+        zoomButtonsVisible: false   // custom: +/- now live in the bottom-right corner (FlyViewCustomLayer)
+        // custom: hidden here - the scale is drawn bottom-right beside those buttons instead
+        visible:            false
 
         property real topEdgeCenterInset: visible ? y + height : 0
     }
@@ -233,6 +237,7 @@ Item {
     Rectangle {
         id:                         compassBar
         z:                          QGroundControl.zOrderWidgets
+        visible:                    false // custom: hidden, the custom right-edge drawer owns the compass
         height:                     ScreenTools.defaultFontPixelHeight * 1.5
         width:                      ScreenTools.defaultFontPixelWidth  * 50
         anchors.bottom:             parent.bottom
@@ -275,6 +280,7 @@ Item {
     Rectangle {
         id:                         headingIndicator
         z:                          QGroundControl.zOrderWidgets
+        visible:                    false // custom: hidden with compassBar
         height:                     ScreenTools.defaultFontPixelHeight
         width:                      ScreenTools.defaultFontPixelWidth * 4
         color:                      qgcPal.windowShadeDark

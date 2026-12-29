@@ -29,9 +29,8 @@ Item {
     readonly property int dropUp:       3
     readonly property int dropDown:     4
 
-    readonly property real _arrowBaseHeight:    radius             // Height of vertical side of arrow
-    readonly property real _arrowPointWidth:    radius * 0.666     // Distance from vertical side to point
-    readonly property real _dropMargin:         ScreenTools.defaultFontPixelWidth
+    readonly property real _dropMargin: ScreenTools.defaultFontPixelWidth * 1.2   // inner padding of the panel
+    readonly property real _panelGap:   ScreenTools.defaultFontPixelWidth * 1.2   // gap between strip and panel
 
     property var    _dropEdgeTopPoint
     property alias  _dropDownComponent: panelLoader.sourceComponent
@@ -63,27 +62,17 @@ Item {
         var panelComponentWidth  = panelLoader.item.width
         var panelComponentHeight = panelLoader.item.height
 
-        dropDownItem.width  = panelComponentWidth  + (_dropMargin * 2) + _arrowPointWidth
+        dropDownItem.width  = panelComponentWidth  + (_dropMargin * 2)
         dropDownItem.height = panelComponentHeight + (_dropMargin * 2)
 
-        dropDownItem.x = _dropEdgeTopPoint.x + _dropMargin
-        dropDownItem.y = _dropEdgeTopPoint.y -(dropDownItem.height / 2) + radius
+        // standalone card to the right of the strip, top aligned with the strip
+        dropDownItem.x = (toolStrip ? toolStrip.width : _dropEdgeTopPoint.x) + _panelGap
+        dropDownItem.y = 0
 
-        // Validate that dropdown is within viewport
+        // keep the panel inside the viewport
         dropDownItem.y = Math.min(dropDownItem.y + dropDownItem.height, _viewportMaxBottom) - dropDownItem.height
         dropDownItem.y = Math.max(dropDownItem.y, _viewportMaxTop)
-
-        // Adjust height to not exceed viewport bounds
-        dropDownItem.height = Math.min(dropDownItem.height, _viewportMaxHeight - dropDownItem.y)
-
-        // Arrow points
-        arrowCanvas.arrowPoint.y = (_dropEdgeTopPoint.y + radius) - dropDownItem.y
-        arrowCanvas.arrowPoint.x = 0
-        arrowCanvas.arrowBase1.x = _arrowPointWidth
-        arrowCanvas.arrowBase1.y = arrowCanvas.arrowPoint.y - (_arrowBaseHeight / 2)
-        arrowCanvas.arrowBase2.x = arrowCanvas.arrowBase1.x
-        arrowCanvas.arrowBase2.y = arrowCanvas.arrowBase1.y + _arrowBaseHeight
-        arrowCanvas.requestPaint()
+        dropDownItem.height = Math.min(dropDownItem.height, Math.max(60, _viewportMaxBottom - dropDownItem.y))
     } // function - _calcPositions
 
     QGCPalette { id: qgcPal }
@@ -99,7 +88,7 @@ Item {
         }
     }
 
-    // This item is sized to hold the entirety of the drop panel including the arrow point
+    // This item is sized to hold the drop panel card
     Item {
         id: dropDownItem
 
@@ -107,44 +96,19 @@ Item {
             anchors.fill: parent
         }
 
-        Canvas {
-            id:             arrowCanvas
+        // standalone rounded card matching the HTML design (1px border, radius 14)
+        Rectangle {
             anchors.fill:   parent
-
-            property point arrowPoint: Qt.point(0, 0)
-            property point arrowBase1: Qt.point(0, 0)
-            property point arrowBase2: Qt.point(0, 0)
-
-            onPaint: {
-                var panelX = _arrowPointWidth
-                var panelY = 0
-                var panelWidth = parent.width - _arrowPointWidth
-                var panelHeight = parent.height
-
-                var context = getContext("2d")
-                context.reset()
-                context.beginPath()
-
-                context.moveTo(panelX, panelY)                              // top left
-                context.lineTo(panelX + panelWidth, panelY)                 // top right
-                context.lineTo(panelX + panelWidth, panelX + panelHeight)   // bottom right
-                context.lineTo(panelX, panelY + panelHeight)                // bottom left
-                context.lineTo(arrowBase2.x, arrowBase2.y)
-                context.lineTo(arrowPoint.x, arrowPoint.y)
-                context.lineTo(arrowBase1.x, arrowBase1.y)
-                context.lineTo(panelX, panelY)                              // top left
-
-                context.closePath()
-                context.fillStyle = qgcPal.windowShade
-                context.fill()
-            }
-        } // Canvas - arrowCanvas
+            radius:         Math.round(ScreenTools.defaultFontPixelWidth * 1.4)
+            color:          qgcPal.globalTheme === QGCPalette.Light ? "#ffffff" : "#202020"
+            border.width:   1
+            border.color:   qgcPal.globalTheme === QGCPalette.Light ? "#d6d7dc" : "#606060"
+        }
 
         QGCFlickable {
             id:                 panelItemFlickable
-            anchors.margins:    _dropMargin
-            anchors.leftMargin: _dropMargin + _arrowPointWidth
             anchors.fill:       parent
+            anchors.margins:    _dropMargin
             flickableDirection: Flickable.VerticalFlick
             contentWidth:       panelLoader.width
             contentHeight:      panelLoader.height

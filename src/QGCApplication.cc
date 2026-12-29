@@ -25,6 +25,7 @@
 #include <QtCore/QRegularExpression>
 #include <QtGui/QFontDatabase>
 #include <QtGui/QIcon>
+#include <QtGui/QGuiApplication>
 #include <QtNetwork/QNetworkProxyFactory>
 #include <QtQml/QQmlApplicationEngine>
 #include <QtQml/QQmlContext>
@@ -145,6 +146,8 @@ QGCApplication::QGCApplication(int &argc, char *argv[], bool unitTesting, bool s
 #endif
     }
     setApplicationName(applicationName);
+    // Branding: user-facing application name (window title, dialogs). Settings storage keeps the internal name above.
+    QGuiApplication::setApplicationDisplayName(QStringLiteral("DALOFT Aerospace Technology"));
     setOrganizationName(QGC_ORG_NAME);
     setOrganizationDomain(QGC_ORG_DOMAIN);
     setApplicationVersion(QString(QGC_APP_VERSION_STR));

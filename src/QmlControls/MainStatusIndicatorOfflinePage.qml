@@ -19,6 +19,7 @@ import QGroundControl.Palette
 import QGroundControl.FactSystem
 import QGroundControl.FactControls
 
+// custom: connection popover - links as rows, autoconnect as a 2-column chip grid.
 ToolIndicatorPage {
     id:         control
     showExpand: true
@@ -39,27 +40,70 @@ ToolIndicatorPage {
     }
 
     contentComponent: Component {
-        SettingsGroupLayout { 
-            heading: qsTr("Select Link to Connect")
+        ColumnLayout {
+            implicitWidth: Math.round(ScreenTools.defaultFontPixelWidth * 20)
+            spacing: 4
+
+            QGCLabel {
+                text:               qsTr("LINKS")
+                font.pointSize:     ScreenTools.smallFontPointSize
+                font.letterSpacing: 1.2
+                opacity:            0.55
+                visible:            !control.noLinks
+            }
 
             QGCLabel {
                 text:       qsTr("No Links Configured")
-                visible:    noLinks
+                visible:    control.noLinks
+                opacity:    0.7
             }
-        
+
             Repeater {
-                model: linkConfigs
+                model: control.linkConfigs
 
-                delegate: QGCButton {
-                    Layout.fillWidth:   true
-                    text:               object.name + (object.link ? " (" + qsTr("Connected") + ")" : "")
-                    visible:            !object.dynamic
-                    enabled:            !object.link
-                    autoExclusive:      true
+                delegate: Rectangle {
+                    id:                     linkRow
+                    readonly property bool  connected: !!object.link
+                    Layout.preferredWidth:  Math.round(ScreenTools.defaultFontPixelWidth * 26)
+                    Layout.preferredHeight: Math.round(ScreenTools.defaultFontPixelHeight * 2)
+                    visible:                !object.dynamic
+                    radius:                 8
+                    color:                  (rowMouse.containsMouse && !linkRow.connected)
+                                                ? QGroundControl.globalPalette.buttonHighlight : "transparent"
+                    border.color:           QGroundControl.globalPalette.groupBorder
+                    border.width:           1
 
-                    onClicked: {
-                        QGroundControl.linkManager.createConnectedLink(object)
-                        mainWindow.closeIndicatorDrawer()
+                    QGCLabel {
+                        anchors.left:           parent.left
+                        anchors.leftMargin:     10
+                        anchors.verticalCenter: parent.verticalCenter
+                        text:                   object.name
+                        color:                  QGroundControl.globalPalette.text
+                    }
+
+                    // status: filled dot when connected, hollow when available
+                    Rectangle {
+                        anchors.right:          parent.right
+                        anchors.rightMargin:    10
+                        anchors.verticalCenter: parent.verticalCenter
+                        width:                  8
+                        height:                 8
+                        radius:                 4
+                        color:                  linkRow.connected ? QGroundControl.globalPalette.colorGreen : "transparent"
+                        border.color:           linkRow.connected ? "transparent" : QGroundControl.globalPalette.groupBorder
+                        border.width:           1
+                    }
+
+                    MouseArea {
+                        id:             rowMouse
+                        anchors.fill:   parent
+                        hoverEnabled:   true
+                        enabled:        !linkRow.connected
+                        cursorShape:    Qt.PointingHandCursor
+                        onClicked: {
+                            QGroundControl.linkManager.createConnectedLink(object)
+                            mainWindow.closeIndicatorDrawer()
+                        }
                     }
                 }
             }
@@ -68,44 +112,78 @@ ToolIndicatorPage {
 
     expandedComponent: Component {
         ColumnLayout {
-            spacing: ScreenTools.defaultFontPixelHeight / 2
+            implicitWidth: Math.round(ScreenTools.defaultFontPixelWidth * 34)
+            spacing: Math.round(ScreenTools.defaultFontPixelHeight / 2)
 
-            SettingsGroupLayout {
-                LabelledButton {
-                    label:      qsTr("Communication Links")
-                    buttonText: qsTr("Configure")
-
-                    onClicked: {
-                        mainWindow.showSettingsTool(qsTr("Comm Links"))
-                        mainWindow.closeIndicatorDrawer()
-                    }
-                }
+            QGCLabel {
+                text:               qsTr("AUTOCONNECT")
+                font.pointSize:     ScreenTools.smallFontPointSize
+                font.letterSpacing: 1.2
+                opacity:            0.55
+                visible:            control.autoConnectSettings.visible
             }
 
-            SettingsGroupLayout {
-                heading:        qsTr("AutoConnect")
-                visible:        autoConnectSettings.visible
+            GridLayout {
+                Layout.preferredWidth: Math.round(ScreenTools.defaultFontPixelWidth * 34)
+                columns:            2
+                columnSpacing:      6
+                rowSpacing:         6
+                visible:            control.autoConnectSettings.visible
 
                 Repeater {
                     id: autoConnectRepeater
 
                     model: [
-                        autoConnectSettings.autoConnectPixhawk,
-                        autoConnectSettings.autoConnectSiKRadio,
-                        autoConnectSettings.autoConnectLibrePilot,
-                        autoConnectSettings.autoConnectUDP,
-                        autoConnectSettings.autoConnectZeroConf,
-                        autoConnectSettings.autoConnectRTKGPS,
+                        control.autoConnectSettings.autoConnectPixhawk,
+                        control.autoConnectSettings.autoConnectSiKRadio,
+                        control.autoConnectSettings.autoConnectLibrePilot,
+                        control.autoConnectSettings.autoConnectUDP,
+                        control.autoConnectSettings.autoConnectZeroConf,
+                        control.autoConnectSettings.autoConnectRTKGPS,
                     ]
 
                     property var names: [ qsTr("Pixhawk"), qsTr("SiK Radio"), qsTr("LibrePilot"), qsTr("UDP"), qsTr("Zero-Conf"), qsTr("RTK") ]
 
-                    FactCheckBoxSlider {
-                        Layout.fillWidth:   true
-                        text:               autoConnectRepeater.names[index]
-                        fact:               modelData
-                        visible:            modelData.visible
+                    delegate: Rectangle {
+                        Layout.fillWidth:       true
+                        Layout.preferredWidth:  Math.round(ScreenTools.defaultFontPixelWidth * 16)
+                        Layout.minimumWidth:    Math.round(ScreenTools.defaultFontPixelWidth * 16)
+                        Layout.preferredHeight: Math.round(ScreenTools.defaultFontPixelHeight * 2)
+                        visible:                modelData.visible
+                        radius:                 8
+                        color:                  "transparent"
+                        border.color:           QGroundControl.globalPalette.groupBorder
+                        border.width:           1
+                        clip:                   true
+
+                        QGCLabel {
+                            anchors.left:           parent.left
+                            anchors.leftMargin:     8
+                            anchors.right:          switchSlider.left
+                            anchors.rightMargin:    4
+                            anchors.verticalCenter: parent.verticalCenter
+                            text:                   autoConnectRepeater.names[index]
+                            elide:                  Text.ElideRight
+                            color:                  QGroundControl.globalPalette.text
+                        }
+
+                        FactCheckBoxSlider {
+                            id:                     switchSlider
+                            anchors.right:          parent.right
+                            anchors.rightMargin:    4
+                            anchors.verticalCenter: parent.verticalCenter
+                            fact:                   modelData
+                        }
                     }
+                }
+            }
+
+            QGCButton {
+                Layout.preferredWidth: Math.round(ScreenTools.defaultFontPixelWidth * 26)
+                text:                  qsTr("Configure links")
+                onClicked: {
+                    mainWindow.showSettingsTool(qsTr("Comm Links"))
+                    mainWindow.closeIndicatorDrawer()
                 }
             }
         }

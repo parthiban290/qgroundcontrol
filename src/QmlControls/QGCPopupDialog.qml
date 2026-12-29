@@ -38,15 +38,16 @@ Popup {
     signal accepted
     signal rejected
     property var    _qgcPal:            QGroundControl.globalPalette
-    // Application Settings page only: dialog look (colors from the settings design)
-    readonly property bool  _settingsLook:  (typeof mainWindow !== "undefined") && mainWindow.settingsPageOpen
+    // Styled dialog look. Defaults to the Application Settings page only, but
+    // individual dialogs (e.g. QGCSimpleMessageDialog) may override to always-styled.
+    property bool   _settingsLook:  (typeof mainWindow !== "undefined") && mainWindow.settingsPageOpen
     readonly property bool  _settingsLight: _qgcPal.globalTheme === QGCPalette.Light
     readonly property color _cOuter:        _settingsLight ? "#F5F5F5" : "#404040"
     readonly property color _cInner:        _settingsLight ? "#FFFFFF" : "#202020"
     readonly property color _cLine:         _settingsLight ? "#E8E8E8" : "#606060"
     readonly property color _cEdge:         _settingsLight ? "#D6D7DC" : "#2A394A"
     property real   _frameSize:         ScreenTools.defaultFontPixelWidth
-    property real   _contentMargin:     _settingsLook ? ScreenTools.defaultFontPixelHeight : ScreenTools.defaultFontPixelHeight / 2
+    property real   _contentMargin:     _settingsLook ? Math.round(ScreenTools.defaultFontPixelHeight * 0.75) : ScreenTools.defaultFontPixelHeight / 2
     property bool   _acceptAllowed:     acceptButton.visible
     property bool   _rejectAllowed:     rejectButton.visible
     property int    _previousValidationErrorCount: 0
@@ -245,6 +246,8 @@ Popup {
                 Layout.minimumWidth:    _settingsLook ? 0 : height * 1.5
                 Layout.preferredWidth:  _settingsLook ? 0 : implicitWidth
                 clip:                   _settingsLook
+                dialogStyle:            true
+                settingsStyleOverride:  _settingsLook
             }
             QGCButton {
                 id:                     acceptButton
@@ -253,6 +256,8 @@ Popup {
                 Layout.minimumWidth:    _settingsLook ? 0 : height * 1.5
                 Layout.preferredWidth:  _settingsLook ? 0 : implicitWidth
                 clip:                   _settingsLook
+                dialogStyle:            true
+                settingsStyleOverride:  _settingsLook
             }
         }
         // Application Settings page only: thin divider under the title
@@ -300,6 +305,8 @@ Popup {
                 enabled:                acceptButton.enabled
                 text:                   acceptButton.text
                 primary:                true
+                dialogStyle:            true
+                settingsStyleOverride:  true
                 settingsFill:           _settingsLight ? "#EBEBEB" : "#606060"
                 settingsTextColor:      _settingsLight ? "#1F2328" : "#FFFFFF"
                 onClicked:              _accept()
@@ -310,6 +317,8 @@ Popup {
                 visible:                rejectButton.visible
                 enabled:                rejectButton.enabled
                 text:                   rejectButton.text
+                dialogStyle:            true
+                settingsStyleOverride:  true
                 // Light red for Cancel only. Other reject labels (No, Close) keep the normal look.
                 settingsFill:           rejectButton.text === qsTr("Cancel") ? (_settingsLight ? "#FADBD8" : "#5C2B2B") : "transparent"
                 settingsTextColor:      rejectButton.text === qsTr("Cancel") ? (_settingsLight ? "#D93025" : "#FF8A80") : (_settingsLight ? "#1F2328" : "#E6EAF0")
