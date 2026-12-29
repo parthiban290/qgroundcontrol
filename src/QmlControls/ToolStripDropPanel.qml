@@ -30,7 +30,7 @@ Item {
     readonly property int dropDown:     4
 
     readonly property real _dropMargin: ScreenTools.defaultFontPixelWidth * 1.2   // inner padding of the panel
-    readonly property real _panelGap:   ScreenTools.defaultFontPixelWidth * 1.2   // gap between strip and panel
+    readonly property real _panelGap:   ScreenTools.defaultFontPixelWidth * 1.8   // gap between strip and panel
 
     property var    _dropEdgeTopPoint
     property alias  _dropDownComponent: panelLoader.sourceComponent

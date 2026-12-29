@@ -1312,9 +1312,9 @@ Item {
                 visible:            _planMasterController.dirty
                 height:             unsavedChangedLabel.implicitHeight + Math.round(16 * _u)
                 radius:             Math.round(8 * _u)
-                color:              _light ? "#FEF3C7" : "#3A2F15"
+                color:              _light ? "#EEF4FF" : "#1E2C3E"
                 border.width:       1
-                border.color:       _light ? "#F5D98B" : "#6B5518"
+                border.color:       _light ? "#CFE0FA" : "#35506F"
 
                 QGCLabel {
                     id:                 unsavedChangedLabel
@@ -1326,7 +1326,7 @@ Item {
                     anchors.topMargin:  Math.round(8 * _u)
                     wrapMode:           Text.WordWrap
                     font.pixelSize:     Math.max(11, Math.round(12 * _u))
-                    color:              _light ? "#8A5A00" : "#F7B24A"
+                    color:              _light ? "#2B5B9E" : "#A9C7F0"
                     text:               globals.activeVehicle ?
                                             qsTr("You have unsaved changes. You should upload to your vehicle, or save to a file.") :
                                             qsTr("You have unsaved changes.")
@@ -1386,7 +1386,7 @@ Item {
                             anchors.right:          parent.right
                             horizontalAlignment:    Text.AlignHCenter
                             text:                   object.name
-                            color:                  button.pressed || button.highlighted ? _cAccent : _cText
+                            color:                  _cText
                             font.pixelSize:         Math.max(11, Math.round(12 * _u))
                             wrapMode:               Text.WordWrap
                             maximumLineCount:       2
@@ -1419,6 +1419,7 @@ Item {
             SectionHeader {
                 id:                 storageSection
                 Layout.fillWidth:   true
+                Layout.topMargin:   Math.round(8 * _u)
                 text:               qsTr("File")
             }
 

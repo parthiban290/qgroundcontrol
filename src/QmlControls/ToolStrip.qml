@@ -18,7 +18,7 @@ import QGroundControl.Controls
 Rectangle {
     id:         _root
     color:      qgcPal.toolbarBackground
-    width:      ScreenTools.defaultFontPixelWidth * 7
+    width:      Math.max(62, Math.round(ScreenTools.defaultFontPixelWidth * 7.75))
     height:     Math.min(maxHeight, toolStripColumn.height + (flickable.anchors.margins * 2))
     radius:     14
     border.width: 1
@@ -79,7 +79,7 @@ Rectangle {
                     id:                 buttonTemplate
                     anchors.left:       toolStripColumn.left
                     anchors.right:      toolStripColumn.right
-                    height:             width
+                    height:             Math.round(ScreenTools.defaultFontPixelHeight * 3)
                     radius:             10
                     fontPointSize:      _root.fontSize
                     toolStripAction:    modelData
