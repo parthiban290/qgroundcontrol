@@ -29,7 +29,7 @@ Rectangle {
     property bool   _showHoverSpeed:                _controllerVehicle.multiRotor || _controllerVehicle.vtol
     property bool   _multipleFirmware:              !QGroundControl.singleFirmwareSupport
     property bool   _multipleVehicleTypes:          !QGroundControl.singleVehicleSupport
-    property real   _fieldWidth:                    ScreenTools.defaultFontPixelWidth * 16
+    property real   _fieldWidth:                    ScreenTools.defaultFontPixelWidth * 9
     property bool   _mobile:                        ScreenTools.isMobile
     property var    _savePath:                      QGroundControl.settingsManager.appSettings.missionSavePath
     property var    _fileExtension:                 QGroundControl.settingsManager.appSettings.missionFileExtension
@@ -43,6 +43,7 @@ Rectangle {
     readonly property string _firmwareLabel:    qsTr("Firmware")
     readonly property string _vehicleLabel:     qsTr("Vehicle")
     readonly property real  _margin:            ScreenTools.defaultFontPixelWidth / 2
+    readonly property int   _compactFontPx:     Math.max(11, Math.round(ScreenTools.defaultFontPixelHeight * 0.72))
 
     QGCPalette { id: qgcPal }
     QGCFileDialogController { id: fileController }
@@ -67,7 +68,7 @@ Rectangle {
 
         QGCLabel {
             text:           qsTr("All Altitudes")
-            font.pixelSize: Math.round(ScreenTools.defaultFontPixelHeight * 0.75)
+            font.pixelSize: Math.round(ScreenTools.defaultFontPixelHeight * 0.72)
         }
         MouseArea {
             Layout.preferredWidth:  childrenRect.width
@@ -102,6 +103,7 @@ Rectangle {
                 QGCLabel {
                     id:     altModeLabel
                     text:   QGroundControl.altitudeModeShortDescription(_missionController.globalAltitudeMode)
+                    font.pixelSize: valuesRect._compactFontPx
                 }
                 QGCColoredImage {
                     height:     ScreenTools.defaultFontPixelHeight / 2
@@ -114,10 +116,11 @@ Rectangle {
 
         QGCLabel {
             text:           qsTr("Initial Waypoint Alt")
-            font.pixelSize: Math.round(ScreenTools.defaultFontPixelHeight * 0.75)
+            font.pixelSize: Math.round(ScreenTools.defaultFontPixelHeight * 0.72)
         }
         FactTextField {
             fact:               QGroundControl.settingsManager.appSettings.defaultMissionItemAltitude
+            font.pixelSize:     _compactFontPx
             Layout.fillWidth:   true
         }
 
@@ -130,12 +133,15 @@ Rectangle {
             QGCCheckBox {
                 id:         flightSpeedCheckBox
                 text:       qsTr("Flight speed")
+                textFontPointSize: ScreenTools.smallFontPointSize
                 visible:    _showFlightSpeed
                 checked:    missionItem.speedSection.specifyFlightSpeed
                 onClicked:   missionItem.speedSection.specifyFlightSpeed = checked
             }
             FactTextField {
                 Layout.fillWidth:   true
+                Layout.minimumWidth: ScreenTools.defaultFontPixelWidth * 5
+                font.pixelSize:     _compactFontPx
                 fact:               missionItem.speedSection.flightSpeed
                 visible:            _showFlightSpeed
                 enabled:            flightSpeedCheckBox.checked
@@ -182,33 +188,39 @@ Rectangle {
 
                 QGCLabel {
                     text:               _firmwareLabel
+                    font.pixelSize:     _compactFontPx
                     Layout.fillWidth:   true
                     visible:            _multipleFirmware
                 }
                 FactComboBox {
                     fact:                   QGroundControl.settingsManager.appSettings.offlineEditingFirmwareClass
                     indexModel:             false
+                    font.pixelSize:         _compactFontPx
                     Layout.preferredWidth:  _fieldWidth
                     visible:                _multipleFirmware && _allowFWVehicleTypeSelection
                 }
                 QGCLabel {
                     text:       _controllerVehicle.firmwareTypeString
+                    font.pixelSize: _compactFontPx
                     visible:    _multipleFirmware && !_allowFWVehicleTypeSelection
                 }
 
                 QGCLabel {
                     text:               _vehicleLabel
+                    font.pixelSize:     _compactFontPx
                     Layout.fillWidth:   true
                     visible:            _multipleVehicleTypes
                 }
                 FactComboBox {
                     fact:                   QGroundControl.settingsManager.appSettings.offlineEditingVehicleClass
                     indexModel:             false
+                    font.pixelSize:         _compactFontPx
                     Layout.preferredWidth:  _fieldWidth
                     visible:                _multipleVehicleTypes && _allowFWVehicleTypeSelection
                 }
                 QGCLabel {
                     text:       _controllerVehicle.vehicleTypeString
+                    font.pixelSize: _compactFontPx
                     visible:    _multipleVehicleTypes && !_allowFWVehicleTypeSelection
                 }
 
@@ -224,22 +236,26 @@ Rectangle {
 
                 QGCLabel {
                     text:               qsTr("Cruise speed")
+                    font.pixelSize:     _compactFontPx
                     visible:            _showCruiseSpeed
                     Layout.fillWidth:   true
                 }
                 FactTextField {
                     fact:                   QGroundControl.settingsManager.appSettings.offlineEditingCruiseSpeed
+                    font.pixelSize:         _compactFontPx
                     visible:                _showCruiseSpeed
                     Layout.preferredWidth:  _fieldWidth
                 }
 
                 QGCLabel {
                     text:               qsTr("Hover speed")
+                    font.pixelSize:     _compactFontPx
                     visible:            _showHoverSpeed
                     Layout.fillWidth:   true
                 }
                 FactTextField {
                     fact:                   QGroundControl.settingsManager.appSettings.offlineEditingHoverSpeed
+                    font.pixelSize:         _compactFontPx
                     visible:                _showHoverSpeed
                     Layout.preferredWidth:  _fieldWidth
                 }
@@ -269,9 +285,11 @@ Rectangle {
 
                     QGCLabel {
                         text: qsTr("Altitude")
+                        font.pixelSize: valuesRect._compactFontPx
                     }
                     FactTextField {
                         fact:               missionItem.plannedHomePositionAltitude
+                        font.pixelSize:     valuesRect._compactFontPx
                         Layout.fillWidth:   true
                     }
                 }

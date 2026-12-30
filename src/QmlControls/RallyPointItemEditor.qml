@@ -11,11 +11,11 @@ import QGroundControl.Palette
 Rectangle {
     id:     root
     height: _currentItem ? valuesRect.y + valuesRect.height + (_margin * 2) : titleBar.y - titleBar.height + _margin
-    // design: white card, 1px neutral border; selected = blue border + pale blue fill
-    color:  _currentItem ? (_light ? "#f3f8ff" : "#1f2f40") : (_light ? "#ffffff" : "#202020")
+    // design: white card, 1px neutral border; selected = grey fill + grey border
+    color:  _currentItem ? (_light ? "#ecedf0" : "#2b2e33") : (_light ? "#ffffff" : "#202020")
     radius: 10
     border.width: 1
-    border.color: _currentItem ? (_light ? "#1f7aff" : "#4DA3FF") : (_light ? "#e3e4e8" : "#404040")
+    border.color: _currentItem ? (_light ? "#cdd0d6" : "#4d525a") : (_light ? "#e3e4e8" : "#404040")
 
     signal clicked()
 
@@ -29,6 +29,7 @@ Rectangle {
     readonly property real  _radius:            ScreenTools.defaultFontPixelWidth / 2
     readonly property real  _titleHeight:       ScreenTools.defaultFontPixelHeight * 2
     readonly property bool  _light:             qgcPal.globalTheme === QGCPalette.Light
+    readonly property int   _compactFontPx:     Math.max(11, Math.round(ScreenTools.defaultFontPixelHeight * 0.72))
 
     QGCPalette { id: qgcPal; colorGroupEnabled: true }
 
@@ -54,6 +55,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             text:                   qsTr("Rally Point")
             color:                  _outerTextColor
+            font.pixelSize:         _compactFontPx
         }
 
         QGCColoredImage {
@@ -90,7 +92,7 @@ Rectangle {
         anchors.right:      parent.right
         anchors.top:        titleBar.bottom
         height:             valuesGrid.height + (_margin * 2)
-        color:              _light ? "#ecedf0" : qgcPal.windowShadeDark
+        color:              _light ? (_currentItem ? "#f6f7f9" : "#ecedf0") : qgcPal.windowShadeDark
         visible:            _currentItem
         radius:             8
 
@@ -109,6 +111,7 @@ Rectangle {
                 model: rallyPoint ? rallyPoint.textFieldFacts : 0
                 QGCLabel {
                     text: modelData.name + ":"
+                    font.pixelSize: root._compactFontPx
                 }
             }
 
@@ -116,6 +119,8 @@ Rectangle {
                 model: rallyPoint ? rallyPoint.textFieldFacts : 0
                 FactTextField {
                     Layout.fillWidth:   true
+                    font.pixelSize:     root._compactFontPx
+                    Layout.minimumWidth: ScreenTools.defaultFontPixelWidth * 5
                     showUnits:          true
                     fact:               modelData
                 }

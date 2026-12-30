@@ -23,6 +23,7 @@ Rectangle {
     property int  _globalAltMode:           missionItem.masterController.missionController.globalAltitudeMode
     property bool _globalAltModeIsMixed:    _globalAltMode == QGroundControl.AltitudeModeMixed
     property real _radius:                  ScreenTools.defaultFontPixelWidth / 2
+    property int  _compactFontPx:           Math.max(11, Math.round(ScreenTools.defaultFontPixelHeight * 0.72))
 
     function updateAltitudeModeText() {
         if (missionItem.altitudeMode === QGroundControl.AltitudeModeRelative) {
@@ -79,6 +80,7 @@ Rectangle {
                 .arg(_controllerVehicle.vtol ? (qsTr("Ensure distance from launch to transition direction is far enough to complete transition.")) : "")
                 Layout.fillWidth:   true
                 wrapMode:           Text.WordWrap
+                font.pixelSize:     _compactFontPx
                 visible:            !initialClickLabel.visible
             }
 
@@ -86,12 +88,14 @@ Rectangle {
                 text:               qsTr("Ensure clear of obstacles and into the wind.")
                 Layout.fillWidth:   true
                 wrapMode:           Text.WordWrap
+                font.pixelSize:     _compactFontPx
                 visible:            !initialClickLabel.visible
             }
 
             QGCButton {
                 text:               qsTr("Done")
                 Layout.fillWidth:   true
+                pointSize:          ScreenTools.smallFontPointSize
                 visible:            !initialClickLabel.visible
                 onClicked: {
                     missionItem.wizardMode = false
@@ -175,6 +179,7 @@ Rectangle {
                 FactTextField {
                     id:                 altField
                     Layout.fillWidth:   true
+                    font.pixelSize:     _compactFontPx
                     fact:               missionItem.altitude
                 }
 
@@ -206,6 +211,7 @@ Rectangle {
                         FactComboBox {
                             Layout.fillWidth:   true
                             indexModel:         false
+                            font.pixelSize:     _compactFontPx
                             model:              object.enumStrings
                             fact:               object
                         }
@@ -225,7 +231,7 @@ Rectangle {
                 Repeater {
                     model: missionItem.textFieldFacts
 
-                    QGCLabel { text: object.name }
+                    QGCLabel { text: object.name; font.pixelSize: _compactFontPx }
                 }
 
                 Repeater {
@@ -233,6 +239,7 @@ Rectangle {
 
                     QGCCheckBox {
                         text:           object.name
+                        textFontPointSize: ScreenTools.smallFontPointSize
                         checked:        !isNaN(object.rawValue)
                         onClicked:      object.rawValue = checked ? 0 : NaN
                     }
@@ -241,6 +248,7 @@ Rectangle {
                 QGCCheckBox {
                     id:         flightSpeedCheckbox
                     text:       qsTr("Flight Speed")
+                    textFontPointSize: ScreenTools.smallFontPointSize
                     checked:    missionItem.speedSection.specifyFlightSpeed
                     onClicked:  missionItem.speedSection.specifyFlightSpeed = checked
                     visible:    missionItem.speedSection.available
@@ -252,8 +260,10 @@ Rectangle {
 
                     FactTextField {
                         showUnits:          true
+                        font.pixelSize:     _compactFontPx
                         fact:               object
                         Layout.fillWidth:   true
+                        Layout.minimumWidth: ScreenTools.defaultFontPixelWidth * 5
                         enabled:            !object.readOnly
                     }
                 }
@@ -263,15 +273,19 @@ Rectangle {
 
                     FactTextField {
                         showUnits:          true
+                        font.pixelSize:     _compactFontPx
                         fact:               object
                         Layout.fillWidth:   true
+                        Layout.minimumWidth: ScreenTools.defaultFontPixelWidth * 5
                         enabled:            !isNaN(object.rawValue)
                     }
                 }
 
                 FactTextField {
                     fact:               missionItem.speedSection.flightSpeed
+                    font.pixelSize:     _compactFontPx
                     Layout.fillWidth:   true
+                    Layout.minimumWidth: ScreenTools.defaultFontPixelWidth * 5
                     enabled:            flightSpeedCheckbox.checked
                     visible:            missionItem.speedSection.available
                 }

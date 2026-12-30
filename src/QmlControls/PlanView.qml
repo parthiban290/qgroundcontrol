@@ -38,7 +38,7 @@ Item {
     readonly property real  _margin:                    ScreenTools.defaultFontPixelHeight * 0.5
     readonly property real  _toolsMargin:               ScreenTools.defaultFontPixelWidth * 0.75
     readonly property real  _radius:                    ScreenTools.defaultFontPixelWidth  * 0.5
-    readonly property real  _rightPanelWidth: Math.max(200, Math.min(width * 0.18, 280))
+    readonly property real  _rightPanelWidth: Math.max(200, Math.min(width * 0.145, 236))
     readonly property var   _defaultVehicleCoordinate:  QtPositioning.coordinate(37.803784, -122.462276)
     readonly property bool  _waypointsOnlyMode:         QGroundControl.corePlugin.options.missionWaypointsOnly
 
@@ -59,6 +59,7 @@ Item {
     property bool   _resetGeofencePolygon:              false   //Reset the Geofence Polygon
     property var    _vehicleID
     property bool   _triggerSubmit
+    property bool   _menuOpen:                          false
 
     // Theme tokens matching FlyViewCustomLayer.qml (responsive scale + card palette)
     readonly property real  _u: Math.max(0.7, Math.min(1.4, Math.min(width / 1920, height / 1080)))
@@ -111,9 +112,8 @@ Item {
         if(visible) {
             editorMap.zoomLevel = QGroundControl.flightMapZoom
             editorMap.center    = QGroundControl.flightMapPosition
-            if (!_planMasterController.containsItems) {
-                toolStrip.simulateClick(toolStrip.fileButtonIndex)
-            }
+            _menuOpen = false
+            toolStrip._dropPanel.hide()
         }
     }
 
@@ -395,6 +395,47 @@ Item {
         }
     }
 
+    // Hamburger menu button (top-left, next to Exit Plan) toggles the plan tools strip
+    Rectangle {
+        id:                 menuButton
+        anchors.left:       exitPlanButton.right
+        anchors.leftMargin: Math.round(8 * _u)
+        anchors.top:        exitPlanButton.top
+        width:              exitPlanButton.height
+        height:             exitPlanButton.height
+        radius:             Math.round(12 * _u)
+        color:              _menuOpen ? _cHover : _cCard
+        border.width:       1
+        border.color:       _cBorder
+        z:                  QGroundControl.zOrderWidgets + 10
+
+        Column {
+            anchors.centerIn: parent
+            spacing:          Math.round(3 * _u)
+
+            Repeater {
+                model: 3
+
+                Rectangle {
+                    width:  Math.round(16 * _u)
+                    height: Math.max(2, Math.round(2 * _u))
+                    radius: height / 2
+                    color:  _cText
+                }
+            }
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: {
+                if (_menuOpen) {
+                    toolStrip._dropPanel.hide()
+                }
+                _menuOpen = !_menuOpen
+            }
+        }
+    }
+
     Item {
         id:             panel
         anchors.left:   parent.left
@@ -422,7 +463,7 @@ Item {
                 // This is the center rectangle of the map which is not obscured by tools
                 property rect centerViewport:   Qt.rect(_leftToolWidth + _margin,  _margin, editorMap.width - _leftToolWidth - _rightToolWidth - (_margin * 2), (terrainStatus.visible ? terrainStatus.y : height - _margin) - _margin)
 
-                property real _leftToolWidth:       toolStrip.x + toolStrip.width
+                property real _leftToolWidth:       toolStrip.visible ? toolStrip.x + toolStrip.width : 0
                 property real _rightToolWidth:      rightPanel.width + rightPanel.anchors.rightMargin
                 property real _nonInteractiveOpacity:  0.5
 
@@ -620,9 +661,10 @@ Item {
         } // mapCard
 
         //-----------------------------------------------------------
-        // Left tool strip (opens below the top-left hamburger)
+        // Left tool strip (toggled by the top-left hamburger button)
         ToolStrip {
             id:                 toolStrip
+            visible:            _menuOpen
             anchors.left:       panel.left
             anchors.top:        panel.top
             anchors.leftMargin: Math.round(16 * _u)
@@ -751,7 +793,7 @@ Item {
             id:                 rightPanel
             // height follows the cards, capped at 70% of the window height (no empty space below)
             readonly property real _gap:            Math.round(ScreenTools.defaultFontPixelHeight * 0.25)
-            readonly property real _panelMargins:   28
+            readonly property real _panelMargins:   20
             readonly property real _neededHeight: {
                 if (_editingLayer === _layerGeoFence) {
                     return rightControls.height + _gap + geoFenceEditor.contentHeight
@@ -790,7 +832,7 @@ Item {
         // Right Panel Controls
         Item {
             anchors.fill:           rightPanel
-            anchors.margins:        14
+            anchors.margins:        10
             clip:                   true   // inset content so the rounded panel corners show (card style)
             visible:                rightPanel.visible   // only show controls when the panel is open
             opacity:                rightPanel.visible ? 1.0 : 0.0

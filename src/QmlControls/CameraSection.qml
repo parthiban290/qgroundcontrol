@@ -19,8 +19,9 @@ Column {
     property alias checked:         cameraSectionHeader.checked
 
     property var    _camera:        missionItem.cameraSection
-    property real   _fieldWidth:    ScreenTools.defaultFontPixelWidth * 16
+    property real   _fieldWidth:    ScreenTools.defaultFontPixelWidth * 9
     property real   _margin:        ScreenTools.defaultFontPixelWidth / 2
+    property int    _compactFontPx: Math.max(11, Math.round(ScreenTools.defaultFontPixelHeight * 0.72))
 
     SectionHeader {
         id:             cameraSectionHeader
@@ -42,6 +43,7 @@ Column {
             anchors.right:  parent.right
             fact:           _camera.cameraAction
             indexModel:     false
+            font.pixelSize: _compactFontPx
         }
 
         RowLayout {
@@ -52,11 +54,14 @@ Column {
 
             QGCLabel {
                 text:               qsTr("Time")
+                font.pixelSize:     _compactFontPx
                 Layout.fillWidth:   true
             }
             FactTextField {
                 fact:                   _camera.cameraPhotoIntervalTime
+                font.pixelSize:         _compactFontPx
                 Layout.preferredWidth:  _fieldWidth
+                Layout.minimumWidth:    ScreenTools.defaultFontPixelWidth * 5
             }
         }
 
@@ -68,11 +73,14 @@ Column {
 
             QGCLabel {
                 text:               qsTr("Distance")
+                font.pixelSize:     _compactFontPx
                 Layout.fillWidth:   true
             }
             FactTextField {
                 fact:                   _camera.cameraPhotoIntervalDistance
+                font.pixelSize:         _compactFontPx
                 Layout.preferredWidth:  _fieldWidth
+                Layout.minimumWidth:    ScreenTools.defaultFontPixelWidth * 5
             }
         }
 
@@ -85,12 +93,14 @@ Column {
             QGCCheckBox {
                 id:                 modeCheckBox
                 text:               qsTr("Mode")
+                textFontPointSize:  ScreenTools.smallFontPointSize
                 checked:            _camera.specifyCameraMode
                 onClicked:          _camera.specifyCameraMode = checked
             }
             FactComboBox {
                 fact:               _camera.cameraMode
                 indexModel:         false
+                font.pixelSize:     _compactFontPx
                 enabled:            modeCheckBox.checked
                 Layout.fillWidth:   true
             }
@@ -103,9 +113,9 @@ Column {
             rowSpacing:     0
             columns:        3
 
-            QGCLabel { text: qsTr("Gimbal") }
-            QGCLabel { text: qsTr("Pitch") }
-            QGCLabel { text: qsTr("Yaw") }
+            QGCLabel { text: qsTr("Gimbal"); font.pixelSize: _compactFontPx }
+            QGCLabel { text: qsTr("Pitch"); font.pixelSize: _compactFontPx }
+            QGCLabel { text: qsTr("Yaw"); font.pixelSize: _compactFontPx }
 
             QGCCheckBox {
                 id:                 gimbalCheckBox
@@ -115,13 +125,15 @@ Column {
             }
             FactTextField {
                 fact:           _camera.gimbalPitch
-                implicitWidth:  ScreenTools.defaultFontPixelWidth * 9
+                font.pixelSize: _compactFontPx
+                implicitWidth:  ScreenTools.defaultFontPixelWidth * 7.5
                 enabled:        gimbalCheckBox.checked
             }
 
             FactTextField {
                 fact:           _camera.gimbalYaw
-                implicitWidth:  ScreenTools.defaultFontPixelWidth * 9
+                font.pixelSize: _compactFontPx
+                implicitWidth:  ScreenTools.defaultFontPixelWidth * 7.5
                 enabled:        gimbalCheckBox.checked
             }
         }

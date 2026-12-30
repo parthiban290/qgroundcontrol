@@ -18,9 +18,10 @@ QGCFlickable {
     property var    myGeoFenceController
     property var    flightMap
 
-    readonly property real  _editFieldWidth:    Math.min(width - _margin * 2, ScreenTools.defaultFontPixelWidth * 15)
+    readonly property real  _editFieldWidth:    Math.min(width - _margin * 2, ScreenTools.defaultFontPixelWidth * 10)
     readonly property real  _margin:            ScreenTools.defaultFontPixelWidth / 2
     readonly property real  _radius:            ScreenTools.defaultFontPixelWidth / 2
+    readonly property int   _compactFontPx:     Math.max(11, Math.round(ScreenTools.defaultFontPixelHeight * 0.72))
 
     Rectangle {
         id:     geoFenceEditorRect
@@ -88,6 +89,7 @@ QGCFlickable {
                             QGCLabel {
                                 id:                 textFieldLabel
                                 anchors.baseline:   textField.baseline
+                                font.pixelSize:     root._compactFontPx
                                 text:               myGeoFenceController.paramLabels[index]
                             }
 
@@ -95,6 +97,7 @@ QGCFlickable {
                                 id:             textField
                                 anchors.right:  parent.right
                                 width:          _editFieldWidth
+                                font.pixelSize: root._compactFontPx
                                 showUnits:      true
                                 fact:           modelData
                                 visible:        !parent.showCombo
@@ -104,6 +107,7 @@ QGCFlickable {
                                 id:             comboField
                                 anchors.right:  parent.right
                                 width:          _editFieldWidth
+                                font.pixelSize: root._compactFontPx
                                 indexModel:     false
                                 fact:           showCombo ? modelData : _nullFact
                                 visible:        parent.showCombo

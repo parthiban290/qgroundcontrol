@@ -34,8 +34,8 @@ Popup {
     property var  dropViewPort:     Qt.rect(0, 0, parent.width, parent.height)  // Available viewport for dropdown
 
     property var  _qgcPal:              QGroundControl.globalPalette
-    property real _innerMargin:         ScreenTools.defaultFontPixelWidth * 0.5 // Margin between content and rectanglular portion of background
-    property real _arrowPointWidth:     ScreenTools.defaultFontPixelWidth * 2   // Distance from vertical side to point
+    property real _innerMargin:         ScreenTools.defaultFontPixelWidth * 0.9 // Margin between content and rectanglular portion of background
+    property real _arrowPointWidth:     0                                       // flat card popup (no arrow)
     property real _arrowPointPositionY: height / 2
     property bool _dropRight:           true
 
@@ -70,31 +70,11 @@ Popup {
         implicitHeight: contentItem.implicitHeight + _innerMargin * 2
 
         Rectangle {
-            x:      _dropRight ? _arrowPointWidth : 0
-            radius: ScreenTools.defaultFontPixelHeight / 2
-            width:  parent.implicitWidth - _arrowPointWidth
-            height: parent.implicitHeight
-            color:  _qgcPal.window
-        }
-
-        // Arrowhead
-        Canvas {
-            x:      _dropRight ? 0 : parent.width - _arrowPointWidth
-            y:      _arrowPointPositionY - _arrowPointWidth
-            width:  _arrowPointWidth
-            height: _arrowPointWidth * 2
-            
-            onPaint: {
-                var context = getContext("2d")
-                context.reset()
-                context.beginPath()
-                context.moveTo(_dropRight ? 0 : _arrowPointWidth, _arrowPointWidth)
-                context.lineTo(_dropRight ? _arrowPointWidth : 0, 0)
-                context.lineTo(_dropRight ? _arrowPointWidth : 0, _arrowPointWidth * 2)
-                context.closePath()
-                context.fillStyle = _qgcPal.window
-                context.fill()
-            }
+            anchors.fill:   parent
+            radius:         12
+            color:          _qgcPal.window
+            border.width:   1
+            border.color:   _qgcPal.globalTheme === QGCPalette.Light ? "#d6d7dc" : "#606060"
         }
     }
 

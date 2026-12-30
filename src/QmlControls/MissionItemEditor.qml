@@ -16,12 +16,12 @@ import QGroundControl.Palette
 Rectangle {
     id:             _root
     height:         _currentItem ? (editorLoader.y + editorLoader.height + _innerMargin) : (topRowLayout.y + topRowLayout.height + _margin)
-    // design: white card, 1px neutral border; selected = blue border + pale blue fill
-    color:          _currentItem ? (_light ? "#f3f8ff" : "#1f2f40") : qgcPal.window
+    // design: white card, 1px neutral border; selected = grey fill + grey border
+    color:          _currentItem ? (_light ? "#ecedf0" : "#2b2e33") : qgcPal.window
     radius:         10
     opacity:        1.0
     border.width:   1
-    border.color:   _currentItem ? (_light ? "#1f7aff" : "#4DA3FF") : (_light ? "#e3e4e8" : "#404040")
+    border.color:   _currentItem ? (_light ? "#cdd0d6" : "#4d525a") : (_light ? "#e3e4e8" : "#404040")
 
     property var    map                 ///< Map control
     property var    masterController
@@ -49,6 +49,7 @@ Rectangle {
 
     readonly property real  _editFieldWidth:    Math.min(width - _innerMargin * 2, ScreenTools.defaultFontPixelWidth * 12)
     readonly property real  _margin:            ScreenTools.defaultFontPixelWidth / 2
+    readonly property int   _compactFontPx:     Math.max(11, Math.round(ScreenTools.defaultFontPixelHeight * 0.72))
     readonly property real  _innerMargin:       2
     readonly property real  _radius:            ScreenTools.defaultFontPixelWidth / 2
     readonly property real  _hamburgerSize:     commandPicker.height * 0.75
@@ -84,19 +85,6 @@ Rectangle {
         }
     }
 
-    // red left accent for items which are not ready to save (design: 3px border-left)
-    Rectangle {
-        visible:                !_root._readyForSave
-        anchors.left:           parent.left
-        anchors.top:            parent.top
-        anchors.bottom:         parent.bottom
-        anchors.topMargin:      1
-        anchors.bottomMargin:   1
-        width:                  3
-        radius:                 1.5
-        color:                  _root._light ? "#d0342c" : "#E1544C"
-    }
-
     Row {
         id:                 topRowLayout
         anchors.margins:    _margin
@@ -111,7 +99,7 @@ Rectangle {
             width:                  Math.round(ScreenTools.defaultFontPixelHeight * 1.35)
             height:                 width
             radius:                 width / 2
-            color:                  _root._light ? "#ecedf0" : "#2E3B4B"
+            color:                  _root._light ? (_root._currentItem ? "#dcdee3" : "#ecedf0") : "#2E3B4B"
             visible:                missionItem.sequenceNumber !== 0 && !missionItem.isTakeoffItem
 
             QGCLabel {
@@ -137,7 +125,10 @@ Rectangle {
 
                 property real _padding: ScreenTools.comboBoxPadding
 
-                QGCLabel { text: missionItem.commandName }
+                QGCLabel {
+                    text:               missionItem.commandName
+                    font.pixelSize:     _compactFontPx
+                }
 
                 QGCColoredImage {
                     height:             ScreenTools.defaultFontPixelWidth
@@ -177,6 +168,8 @@ Rectangle {
             verticalAlignment:      Text.AlignVCenter
             text:                   missionItem.commandName
             color:                  _outerTextColor
+            font.pixelSize:         _compactFontPx
+            font.weight:            Font.Medium
         }
     }
 
@@ -192,6 +185,8 @@ Rectangle {
 
                     QGCButton {
                         Layout.fillWidth:   true
+                        neutralStyle:       true
+                        pointSize:          ScreenTools.smallFontPointSize
                         text:               qsTr("Move to vehicle position")
                         enabled:            _activeVehicle && missionItem.specifiesCoordinate
 
@@ -205,6 +200,8 @@ Rectangle {
 
                     QGCButton {
                         Layout.fillWidth:   true
+                        neutralStyle:       true
+                        pointSize:          ScreenTools.smallFontPointSize
                         text:               qsTr("Move to previous item position")
                         enabled:            _missionController.previousCoordinate.isValid
                         onClicked: {
@@ -215,6 +212,8 @@ Rectangle {
 
                     QGCButton {
                         Layout.fillWidth:   true
+                        neutralStyle:       true
+                        pointSize:          ScreenTools.smallFontPointSize
                         text:               qsTr("Edit position...")
                         enabled:            missionItem.specifiesCoordinate
                         onClicked: {
@@ -255,6 +254,8 @@ Rectangle {
 
                     QGCButton {
                         Layout.fillWidth:   true
+                        neutralStyle:       true
+                        pointSize:          ScreenTools.smallFontPointSize
                         text:               qsTr("Remove item")
                         visible:            missionItem.sequenceNumber !== 0
                         onClicked: {
@@ -266,6 +267,7 @@ Rectangle {
                     QGCLabel { 
                         text:       qsTr("Item #%1").arg(missionItem.sequenceNumber) 
                         enabled:    false
+                        font.pixelSize: _compactFontPx
                     }
                 }
             }
