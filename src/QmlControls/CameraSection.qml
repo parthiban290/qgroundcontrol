@@ -21,7 +21,7 @@ Column {
     property var    _camera:        missionItem.cameraSection
     property real   _fieldWidth:    ScreenTools.defaultFontPixelWidth * 9
     property real   _margin:        ScreenTools.defaultFontPixelWidth / 2
-    property int    _compactFontPx: Math.max(11, Math.round(ScreenTools.defaultFontPixelHeight * 0.72))
+    property int    _compactFontPx: Math.max(9, Math.round(ScreenTools.defaultFontPixelHeight * 0.6))
 
     SectionHeader {
         id:             cameraSectionHeader

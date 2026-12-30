@@ -29,7 +29,7 @@ Rectangle {
     readonly property real  _radius:            ScreenTools.defaultFontPixelWidth / 2
     readonly property real  _titleHeight:       ScreenTools.defaultFontPixelHeight * 2
     readonly property bool  _light:             qgcPal.globalTheme === QGCPalette.Light
-    readonly property int   _compactFontPx:     Math.max(11, Math.round(ScreenTools.defaultFontPixelHeight * 0.72))
+    readonly property int   _compactFontPx:     Math.max(9, Math.round(ScreenTools.defaultFontPixelHeight * 0.6))
 
     QGCPalette { id: qgcPal; colorGroupEnabled: true }
 

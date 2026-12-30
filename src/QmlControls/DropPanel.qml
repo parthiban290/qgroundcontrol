@@ -41,13 +41,19 @@ Popup {
 
     onAboutToShow: {
         // Panel defaults to dropping to the right of click position
-        let xPos = clickRect.x + clickRect.width
+        var vpLeft = dropViewPort.x
+        var vpRight = dropViewPort.x + dropViewPort.width
+        var xPos = clickRect.x + clickRect.width
 
-        // If there isn't room to the right then we switch to drop to the left
-        if (xPos + _root.width > dropViewPort.x + dropViewPort.width) {
+        // If there isn't room to the right then we switch to drop to the left,
+        // clamped inside the allowed viewport so it never overlays the right panel.
+        if (xPos + _root.width > vpRight) {
             _dropRight = false
-            xPos = clickRect.x - _root.width
+            xPos = Math.min(clickRect.x - _root.width, vpRight - _root.width)
+        } else {
+            _dropRight = true
         }
+        xPos = Math.max(vpLeft, Math.min(xPos, vpRight - _root.width))
 
         // Default position of panel is vertically centered on click position
         let yPos = clickRect.y + (clickRect.height / 2)

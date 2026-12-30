@@ -49,7 +49,7 @@ Rectangle {
 
     readonly property real  _editFieldWidth:    Math.min(width - _innerMargin * 2, ScreenTools.defaultFontPixelWidth * 12)
     readonly property real  _margin:            ScreenTools.defaultFontPixelWidth / 2
-    readonly property int   _compactFontPx:     Math.max(11, Math.round(ScreenTools.defaultFontPixelHeight * 0.72))
+    readonly property int   _compactFontPx:     Math.max(9, Math.round(ScreenTools.defaultFontPixelHeight * 0.6))
     readonly property real  _innerMargin:       2
     readonly property real  _radius:            ScreenTools.defaultFontPixelWidth / 2
     readonly property real  _hamburgerSize:     commandPicker.height * 0.75
@@ -186,7 +186,6 @@ Rectangle {
                     QGCButton {
                         Layout.fillWidth:   true
                         neutralStyle:       true
-                        pointSize:          ScreenTools.smallFontPointSize
                         text:               qsTr("Move to vehicle position")
                         enabled:            _activeVehicle && missionItem.specifiesCoordinate
 
@@ -201,7 +200,6 @@ Rectangle {
                     QGCButton {
                         Layout.fillWidth:   true
                         neutralStyle:       true
-                        pointSize:          ScreenTools.smallFontPointSize
                         text:               qsTr("Move to previous item position")
                         enabled:            _missionController.previousCoordinate.isValid
                         onClicked: {
@@ -213,7 +211,6 @@ Rectangle {
                     QGCButton {
                         Layout.fillWidth:   true
                         neutralStyle:       true
-                        pointSize:          ScreenTools.smallFontPointSize
                         text:               qsTr("Edit position...")
                         enabled:            missionItem.specifiesCoordinate
                         onClicked: {
@@ -255,7 +252,6 @@ Rectangle {
                     QGCButton {
                         Layout.fillWidth:   true
                         neutralStyle:       true
-                        pointSize:          ScreenTools.smallFontPointSize
                         text:               qsTr("Remove item")
                         visible:            missionItem.sequenceNumber !== 0
                         onClicked: {
@@ -267,7 +263,6 @@ Rectangle {
                     QGCLabel { 
                         text:       qsTr("Item #%1").arg(missionItem.sequenceNumber) 
                         enabled:    false
-                        font.pixelSize: _compactFontPx
                     }
                 }
             }
@@ -294,7 +289,12 @@ Rectangle {
                 position = Qt.point(position.x, position.y)
                 // For some strange reason using mainWindow in mapToItem doesn't work, so we use globals.parent instead which also gets us mainWindow
                 position = mapToItem(globals.parent, position)
-                var dropPanel = hamburgerMenuDropPanelComponent.createObject(mainWindow, { clickRect: Qt.rect(position.x, position.y, 0, 0) })
+                var itemLeft = mapToItem(globals.parent, 0, 0).x
+                var panelGap = 14
+                var dropPanel = hamburgerMenuDropPanelComponent.createObject(mainWindow, {
+                    clickRect: Qt.rect(position.x, position.y, 0, 0),
+                    dropViewPort: Qt.rect(0, 0, Math.max(120, itemLeft - panelGap), globals.parent.height)
+                })
                 dropPanel.open()
             }
         }

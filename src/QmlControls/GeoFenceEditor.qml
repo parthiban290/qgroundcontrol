@@ -21,7 +21,7 @@ QGCFlickable {
     readonly property real  _editFieldWidth:    Math.min(width - _margin * 2, ScreenTools.defaultFontPixelWidth * 10)
     readonly property real  _margin:            ScreenTools.defaultFontPixelWidth / 2
     readonly property real  _radius:            ScreenTools.defaultFontPixelWidth / 2
-    readonly property int   _compactFontPx:     Math.max(11, Math.round(ScreenTools.defaultFontPixelHeight * 0.72))
+    readonly property int   _compactFontPx:     Math.max(9, Math.round(ScreenTools.defaultFontPixelHeight * 0.6))
 
     Rectangle {
         id:     geoFenceEditorRect
@@ -65,7 +65,7 @@ QGCFlickable {
                     anchors.right:      parent.right
                     wrapMode:           Text.WordWrap
                     color:              qgcPal.globalTheme === QGCPalette.Light ? "#4a5058" : "#C9CED6"
-                    font.pixelSize:     Math.round(ScreenTools.defaultFontPixelHeight * 0.72)
+                    font.pixelSize:     Math.round(ScreenTools.defaultFontPixelHeight * 0.6)
                     text:               myGeoFenceController.supported ?
                                             qsTr("GeoFencing allows you to set a virtual fence around the area you want to fly in.") :
                                             qsTr("This vehicle does not support GeoFence.")
@@ -188,7 +188,7 @@ QGCFlickable {
                             anchors.centerIn: parent
                             text:           qsTr("None yet")
                             color:          qgcPal.globalTheme === QGCPalette.Light ? "#6b7280" : "#a0a0a0"
-                            font.pixelSize: Math.round(ScreenTools.defaultFontPixelHeight * 0.72)
+                            font.pixelSize: Math.round(ScreenTools.defaultFontPixelHeight * 0.6)
                         }
                     }
 
@@ -277,7 +277,7 @@ QGCFlickable {
                             anchors.centerIn: parent
                             text:           qsTr("None yet")
                             color:          qgcPal.globalTheme === QGCPalette.Light ? "#6b7280" : "#a0a0a0"
-                            font.pixelSize: Math.round(ScreenTools.defaultFontPixelHeight * 0.72)
+                            font.pixelSize: Math.round(ScreenTools.defaultFontPixelHeight * 0.6)
                         }
                     }
 
