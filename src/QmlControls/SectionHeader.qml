@@ -13,6 +13,7 @@ CheckBox {
 
     property var            color:          qgcPal.globalTheme === QGCPalette.Light ? "#6b7280" : "#a0a0a0"
     property bool           showSpacer:     true
+    property real           spacerFactor:   0.875
     property ButtonGroup    buttonGroup:    null
 
     onButtonGroupChanged: {
@@ -32,7 +33,7 @@ CheckBox {
             font.pointSize:     ScreenTools.smallFontPointSize
             font.letterSpacing: 0.8
             Layout.fillWidth:   true
-            Layout.topMargin:   control.showSpacer ? Math.round(ScreenTools.defaultFontPixelHeight * 0.875) : 0
+            Layout.topMargin:   control.showSpacer ? Math.round(ScreenTools.defaultFontPixelHeight * control.spacerFactor) : 0
             Layout.bottomMargin: Math.round(ScreenTools.defaultFontPixelHeight * 0.15)
 
             QGCColoredImage {

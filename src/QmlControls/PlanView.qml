@@ -1336,6 +1336,7 @@ Item {
             SectionHeader {
                 id:                 createSection
                 Layout.fillWidth:   true
+                spacerFactor:       0.35
                 text:               qsTr("New Plan")
             }
 
@@ -1353,7 +1354,7 @@ Item {
                         id:     button
                         Layout.fillWidth:     true
                         Layout.preferredWidth: 1
-                        height: planCreatorNameLabel.y + planCreatorNameLabel.height
+                        implicitHeight: planCreatorThumb.height + Math.round(5 * _u) + Math.ceil(planCreatorNameLabel.font.pixelSize * 2.8)
 
                         property bool highlighted: mouseArea.containsMouse
                         property bool pressed:     mouseArea.pressed
@@ -1428,6 +1429,7 @@ Item {
             SectionHeader {
                 id:                 storageSection
                 Layout.fillWidth:   true
+                spacerFactor:       0.35
                 text:               qsTr("File")
             }
 
@@ -1506,6 +1508,7 @@ Item {
             SectionHeader {
                 id:                 vehicleSection
                 Layout.fillWidth:   true
+                spacerFactor:       0.35
                 text:               qsTr("Vehicle")
             }
 
