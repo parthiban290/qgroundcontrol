@@ -289,12 +289,15 @@ Rectangle {
                 position = Qt.point(position.x, position.y)
                 // For some strange reason using mainWindow in mapToItem doesn't work, so we use globals.parent instead which also gets us mainWindow
                 position = mapToItem(globals.parent, position)
-                var itemLeft = mapToItem(globals.parent, 0, 0).x
-                var panelGap = 14
-                var dropPanel = hamburgerMenuDropPanelComponent.createObject(mainWindow, {
-                    clickRect: Qt.rect(position.x, position.y, 0, 0),
-                    dropViewPort: Qt.rect(0, 0, Math.max(120, itemLeft - panelGap), globals.parent.height)
-                })
+                var itemLeft = _root.mapToItem(globals.parent, 0, 0).x
+                           var panelGap = 24
+                           var topGap = 16
+                           var bottomGap = 16
+                           var vpHeight = (mainWindow && mainWindow.height > 0) ? mainWindow.height : 1080
+                           var dropPanel = hamburgerMenuDropPanelComponent.createObject(mainWindow, {
+                               clickRect: Qt.rect(position.x, position.y, 0, 0),
+                               dropViewPort: Qt.rect(0, topGap, Math.max(120, itemLeft - panelGap), vpHeight - topGap - bottomGap)
+                           })
                 dropPanel.open()
             }
         }

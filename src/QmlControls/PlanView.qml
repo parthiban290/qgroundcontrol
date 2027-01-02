@@ -430,6 +430,7 @@ Item {
             onClicked: {
                 if (_menuOpen) {
                     toolStrip._dropPanel.hide()
+                    rightPanel.visible = false
                 }
                 _menuOpen = !_menuOpen
             }

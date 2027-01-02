@@ -39,36 +39,49 @@ Popup {
     property real _arrowPointPositionY: height / 2
     property bool _dropRight:           true
 
-    onAboutToShow: {
-        // Panel defaults to dropping to the right of click position
-        var vpLeft = dropViewPort.x
-        var vpRight = dropViewPort.x + dropViewPort.width
-        var xPos = clickRect.x + clickRect.width
+    onAboutToShow: _reposition()
+    onWidthChanged: if (visible) _reposition()
+    onHeightChanged: if (visible) _reposition()
 
-        // If there isn't room to the right then we switch to drop to the left,
-        // clamped inside the allowed viewport so it never overlays the right panel.
-        if (xPos + _root.width > vpRight) {
-            _dropRight = false
-            xPos = Math.min(clickRect.x - _root.width, vpRight - _root.width)
-        } else {
-            _dropRight = true
+    function _reposition() {
+        // Width/height may still be 0 when AboutToShow fires (layout not resolved yet).
+        // Re-run from width/height change handlers so the final layout is clamped too.
+        var panelW = _root.width
+        var panelH = _root.height
+        if (!(panelW > 0)) panelW = _root.implicitWidth
+        if (!(panelH > 0)) panelH = _root.implicitHeight
+
+        // Viewport may be passed in as a partial rect; fall back to sensible defaults
+        var vpX = (dropViewPort && !isNaN(dropViewPort.x)) ? dropViewPort.x : 0
+        var vpY = (dropViewPort && !isNaN(dropViewPort.y)) ? dropViewPort.y : 0
+        var vpW = (dropViewPort && !isNaN(dropViewPort.width) && dropViewPort.width > 0) ? dropViewPort.width : (parent ? parent.width : 0)
+        var vpH = (dropViewPort && !isNaN(dropViewPort.height) && dropViewPort.height > 0) ? dropViewPort.height : (parent ? parent.height : 0)
+        var vpLeft = vpX
+        var vpRight = vpX + vpW
+
+        // Horizontal: prefer dropping right of click, else left, always clamped into viewport
+        if (panelW > 0) {
+            var xPos = clickRect.x + clickRect.width
+            if (xPos + panelW > vpRight) {
+                _dropRight = false
+                xPos = Math.min(clickRect.x - panelW, vpRight - panelW)
+            } else {
+                _dropRight = true
+            }
+            xPos = Math.max(vpLeft, Math.min(xPos, vpRight - panelW))
+            if (!isNaN(xPos)) _root.x = xPos
         }
-        xPos = Math.max(vpLeft, Math.min(xPos, vpRight - _root.width))
 
-        // Default position of panel is vertically centered on click position
-        let yPos = clickRect.y + (clickRect.height / 2)
-        yPos -= _root.height / 2
-
-        // Make sure panel is within viewport
-        let originalYPos = yPos
-        yPos = Math.max(yPos, dropViewPort.y)
-        yPos = Math.min(yPos, dropViewPort.y + dropViewPort.height - _root.height)
-
-        _root.x = xPos
-        _root.y = yPos
-
-        // Adjust arrow position back to point at click position
-        _arrowPointPositionY += originalYPos - yPos
+        // Vertical: centered on click, clamped into viewport
+        if (panelH > 0) {
+            let originalYPos = clickRect.y + (clickRect.height / 2) - panelH / 2
+            var yPos = Math.max(originalYPos, vpY)
+            yPos = Math.min(yPos, vpY + vpH - panelH)
+            if (!isNaN(yPos)) {
+                _root.y = yPos
+                _arrowPointPositionY += originalYPos - yPos
+            }
+        }
     }
 
     background: Item {
